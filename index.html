@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CieloTrack — Daewoo Cielo 2000</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      line-height: 1.4;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding: 4px 2px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: .2px; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .pill-badge {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; color: var(--blue); font-weight: 700;
+    }
+    .tab-panel { display: none; animation: fade .18s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 14px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Gauge */
+    .gauge-wrap { position: relative; text-align: center; padding: 4px 0 6px; }
+    .gauge-svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; }
+    .gauge-center { margin-top: -54px; position: relative; z-index: 2; }
+    .gauge-liters { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+    .gauge-sub { font-size: 12px; color: var(--muted); }
+
+    .alert-box {
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600;
+      margin-top: 10px; display: none;
+    }
+    .alert-box.show { display: block; }
+    .alert-danger { background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45); color: #fecaca; }
+    .alert-warn { background: rgba(245,158,11,.16); border: 1px solid rgba(245,158,11,.45); color: #fde68a; }
+    .alert-ok { background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35); color: #a7f3d0; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .stat-box {
+      background: rgba(15,23,42,.55); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Buttons & Inputs */
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+      font-weight: 700; font-size: 13px; padding: 11px 14px; transition: .15s;
+    }
+    button:active { transform: scale(.98); }
+    .btn-primary { background: var(--green); color: #052e16; width: 100%; }
+    .btn-blue { background: var(--blue); color: #082f49; width: 100%; }
+    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row > button { flex: 1; }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .chip.active { background: rgba(56,189,248,.18); border-color: var(--blue); color: var(--blue); }
+
+    .subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .subtab {
+      background: #0f172a; color: var(--muted); border: 1px solid var(--border);
+      padding: 8px; border-radius: 10px; font-size: 12px;
+    }
+    .subtab.active { background: var(--blue); color: #082f49; border-color: var(--blue); }
+
+    .stop-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .stop-row input { flex: 1; }
+
+    .preview-card {
+      background: rgba(15,23,42,.75); border: 1px solid var(--blue);
+      border-radius: 14px; padding: 12px; margin-top: 10px; display: none;
+    }
+    .preview-card.show { display: block; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
+    .mode-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 4px; font-size: 11px; border-radius: 9px; text-align: center;
+    }
+    .mode-btn.active { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.12); }
+
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid rgba(51,65,85,.6);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title { font-size: 13px; font-weight: 700; word-break: break-word; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tag-plus { color: var(--green); font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .tag-minus { color: var(--amber); font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+    .check-row {
+      display: flex; align-items: flex-start; gap: 8px; margin: 10px 0;
+      font-size: 13px; color: var(--text); cursor: pointer;
+    }
+    .check-row input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(15,23,42,.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      max-width: 480px; margin: 0 auto; padding: 6px 4px 10px; z-index: 50;
+    }
+    .nav-btn {
+      background: transparent; color: var(--muted); padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; border-radius: 10px;
+    }
+    .nav-btn span.ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--green); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(20px);
+      background: #020617; border: 1px solid var(--green); color: var(--text);
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: .25s; z-index: 90; max-width: 90%; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,.8);
+      display: none; align-items: flex-end; justify-content: center; z-index: 80;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; width: 100%; max-width: 480px;
+      padding: 16px; max-height: 88vh; overflow-y: auto;
+    }
+    details summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--blue); list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-dot">⛽</div>
+      <div>
+        <h1>CieloTrack</h1>
+        <p>Daewoo Cielo 2000 · Tanque <span id="hdrCap">40</span>L</p>
+      </div>
+    </div>
+    <div class="pill-badge" id="hdrEff">6.9 km/L</div>
+  </header>
+
+  <!-- TAB 1: TABLERO -->
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="card">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 240 150">
+          <path d="M 25 135 A 95 95 0 0 1 215 135" fill="none" stroke="#0f172a" stroke-width="22" stroke-linecap="round"/>
+          <path id="gaugeArc" d="M 25 135 A 95 95 0 0 1 215 135" fill="none" stroke="#10b981" stroke-width="22" stroke-linecap="round" stroke-dasharray="298.45" stroke-dashoffset="186"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-liters"><span id="dashLiters">15.0</span> <span style="font-size:18px;color:var(--muted)">L</span></div>
+          <div class="gauge-sub"><span id="dashPct">38%</span> del tanque · Reserva pila: <span id="dashRes">5</span> L</div>
+        </div>
+      </div>
+
+      <div id="dashAlert" class="alert-box"></div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="dashSafeKm">69 km</div>
+          <div class="stat-lbl">Autonomía segura (protege pila)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="dashMaxKm">104 km</div>
+          <div class="stat-lbl">Límite hasta quedar seco</div>
+        </div>
+      </div>
+
+      <div class="stat-box" style="margin-top:8px;text-align:left;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:12px;font-weight:700;">Valencia ↔ San Joaquín (65.8 km)</div>
+          <div class="muted" id="dashTripsSub">Cuesta ~9.5 L por ida y vuelta</div>
+        </div>
+        <div style="font-size:18px;font-weight:800;color:var(--blue)" id="dashTripsVal">1.0</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-primary" onclick="switchTab('trips')">🗺️ Registrar recorrido</button>
+        <button class="btn-blue" onclick="switchTab('refuel')">⛽ Surtir</button>
+      </div>
+    </div>
+
+    <!-- Odómetro GPS en vivo -->
+    <div class="card">
+      <div class="card-title">
+        <span>📡 Odómetro GPS en vivo</span>
+        <span class="muted" id="gpsStatus">Listo</span>
+      </div>
+      <div class="stats-grid" style="margin-top:0;">
+        <div class="stat-box">
+          <div class="stat-val" id="gpsKm">0.00 km</div>
+          <div class="stat-lbl">Distancia actual</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="gpsLiters">0.00 L</div>
+          <div class="stat-lbl">Consumo estimado</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn-primary" id="btnGpsStart" onclick="toggleGps()">▶ Iniciar GPS</button>
+        <button class="btn-secondary" id="btnGpsDemo" onclick="toggleDemo()">🧪 Demo</button>
+        <button class="btn-blue" id="btnGpsSave" onclick="finishGps()" style="display:none;">✓ Descontar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: RECORRIDOS -->
+  <section id="tab-trips" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🗺️ Calcular recorrido por lugares</span>
+        <button class="btn-secondary btn-sm" onclick="openPlaceModal()">+ Nueva ubicación</button>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab active" id="st-points" onclick="setTripMode('points')">Origen → Destino</button>
+        <button class="subtab" id="st-quick" onclick="setTripMode('quick')">Texto rápido</button>
+      </div>
+
+      <!-- Pruebas rápidas 1 toque -->
+      <div class="chips">
+        <button class="chip" onclick="quickTest('E/S Palmarejo, San Joaquín','Ricardo Urriera, Valencia')">⚡ E/S Palmarejo → R. Urriera</button>
+        <button class="chip" onclick="quickTest('E/S Los Guayos 2 (después de E/S Bohío)','Ricardo Urriera, Valencia')">⚡ E/S Los Guayos 2 → R. Urriera</button>
+      </div>
+
+      <div id="mode-points">
+        <label>Origen</label>
+        <input id="inOrigin" list="placesList" placeholder="Ej: E/S Palmarejo, San Joaquín">
+
+        <div id="stopsContainer" style="margin-top:6px;"></div>
+        <button class="btn-secondary btn-sm" style="margin-top:6px;" onclick="addStopField()">+ Agregar parada intermedia</button>
+
+        <label>Destino</label>
+        <input id="inDest" list="placesList" placeholder="Ej: Ricardo Urriera, Valencia">
+      </div>
+
+      <div id="mode-quick" style="display:none;">
+        <label>Escribe el trayecto (usa "a", "-" o "→")</label>
+        <textarea id="inQuickText" rows="2" placeholder="Ej: E/S Palmarejo a Ricardo Urriera"></textarea>
+      </div>
+
+      <button class="btn-blue" style="margin-top:10px;" id="btnCalcTrip" onclick="calculatePlaceTrip()">🔍 Calcular distancia y litros</button>
+
+      <!-- Vista previa antes de descontar -->
+      <div id="tripPreview" class="preview-card">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);" id="prevRouteTitle"></div>
+        <div class="muted" id="prevSource" style="margin-bottom:6px;"></div>
+
+        <label>Distancia (km) — editable si quieres ajustarla</label>
+        <input type="number" step="0.1" min="0.1" id="prevKm" oninput="updatePreviewCalc()">
+
+        <label>Tipo de manejo</label>
+        <div class="mode-grid">
+          <button class="mode-btn active" id="dm-normal" onclick="setDriveMode('normal')">Normal<br>(base)</button>
+          <button class="mode-btn" id="dm-highway" onclick="setDriveMode('highway')">Autopista<br>(+12% rend.)</button>
+          <button class="mode-btn" id="dm-traffic" onclick="setDriveMode('traffic')">Cola / A/C<br>(-15% rend.)</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--amber)" id="prevLiters">-0.0 L</div>
+            <div class="stat-lbl">A restar del tanque</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="prevAfter">0.0 L</div>
+            <div class="stat-lbl">Quedarían en tanque</div>
+          </div>
+        </div>
+
+        <div id="prevWarn" class="alert-box alert-danger"></div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn-secondary" onclick="closePreview()">Cancelar</button>
+          <button class="btn-primary" onclick="confirmPlaceTrip()">✓ Descontar litros</button>
+        </div>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary>📍 Ver directorio de ubicaciones (<span id="placesCount">25</span>)</summary>
+        <div id="placesDirList" style="margin-top:8px;max-height:220px;overflow-y:auto;"></div>
+      </details>
+    </div>
+
+    <!-- Rutas Frecuentes -->
+    <div class="card">
+      <div class="card-title">
+        <span>⭐ Rutas frecuentes</span>
+        <button class="btn-secondary btn-sm" onclick="openRouteModal()">+ Nueva ruta</button>
+      </div>
+      <div id="routesList"></div>
+    </div>
+
+    <!-- Km manuales -->
+    <div class="card">
+      <div class="card-title"><span>✏️ Descontar kilómetros directos</span></div>
+      <div class="btn-row">
+        <input type="number" step="0.1" min="0.1" id="inManualKm" placeholder="Ej: 18.5 km" style="flex:1;">
+        <button class="btn-primary" style="flex:0 0 auto;width:auto;" onclick="addManualKm()">Restar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SURTIR -->
+  <section id="tab-refuel" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>⛽ Registrar carga de gasolina</span></div>
+
+      <label>Litros cargados</label>
+      <div class="chips">
+        <button class="chip" onclick="setRefuelLiters(5)">+5 L</button>
+        <button class="chip" onclick="setRefuelLiters(10)">+10 L</button>
+        <button class="chip" onclick="setRefuelLiters(15)">+15 L</button>
+        <button class="chip" onclick="setRefuelLiters(20)">+20 L</button>
+        <button class="chip" onclick="fillTankPreset()">Llenar tope</button>
+      </div>
+      <input type="number" step="0.1" min="0.5" id="inRefuelLiters" placeholder="Ej: 15">
+
+      <label>Estación de servicio</label>
+      <div class="chips" id="stationChips"></div>
+      <input id="inStation" placeholder="Nombre de la estación (opcional)">
+
+      <label class="check-row">
+        <input type="checkbox" id="chkReserve" onchange="onRefuelCheck('reserve')">
+        <span>El carro corcobeó / estaba en reserva (ajusta el nivel real a los litros que echaste y calibra si hubo viajes previos)</span>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="chkFull" onchange="onRefuelCheck('full')">
+        <span>Llené hasta el primer disparo (ajusta el tanque al máximo: <span id="refCapTxt">40</span> L)</span>
+      </label>
+
+      <button class="btn-primary" style="margin-top:8px;" onclick="saveRefuel()">✓ Guardar carga de gasolina</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: HISTORIAL Y AJUSTES -->
+  <section id="tab-history" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📜 Historial reciente</span>
+        <span class="muted" id="histCount">0 registros</span>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🧮 Calculadora de rendimiento</span></div>
+      <div class="btn-row">
+        <div style="flex:1"><label>Km recorridos</label><input type="number" step="0.1" id="calcKm" placeholder="206.1" oninput="runEffCalc()"></div>
+        <div style="flex:1"><label>Litros gastados</label><input type="number" step="0.1" id="calcL" placeholder="30" oninput="runEffCalc()"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+        <div>
+          <div class="muted">Rendimiento resultante</div>
+          <div style="font-size:20px;font-weight:800;color:var(--green)" id="calcRes">— km/L</div>
+        </div>
+        <button class="btn-blue btn-sm" style="width:auto;" onclick="applyEffCalc()">Aplicar al Cielo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚙️ Ajustes del Daewoo Cielo</span></div>
+      <div class="btn-row">
+        <div style="flex:1"><label>Tanque (L)</label><input type="number" step="1" id="setCap"></div>
+        <div style="flex:1"><label>Rend. (km/L)</label><input type="number" step="0.1" id="setEff"></div>
+      </div>
+      <div class="btn-row">
+        <div style="flex:1"><label>Reserva pila (L)</label><input type="number" step="0.5" id="setRes"></d
