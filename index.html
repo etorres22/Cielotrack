@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CieloTrack" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <title>CieloTrack — Daewoo Cielo 2000</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111a2e;
+      --card-2: #17233c;
+      --border: #1e2d4a;
+      --border-soft: #2a3e66;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #2dd4bf;
+      --teal-dark: #14b8a6;
+      --emerald: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* HEADER */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 18, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.2), rgba(20, 184, 166, 0.25));
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-install-hdr {
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.38);
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .fuel-pill-hdr {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: inline-block;
+    }
+
+    /* MAIN */
+    .app-main {
+      flex: 1;
+      padding: 14px 14px calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-view.is-active {
+      display: flex;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .card-accent {
+      border-color: rgba(45, 212, 191, 0.35);
+    }
+
+    .card-amber {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--card) 55%);
+    }
+
+    .card-danger {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), var(--card) 55%);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: rgba(34, 197, 94, 0.16); color: var(--emerald); border: 1px solid rgba(34, 197, 94, 0.38); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.42); }
+    .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-teal { background: rgba(45, 212, 191, 0.14); color: var(--teal); border: 1px solid rgba(45, 212, 191, 0.38); }
+
+    /* GAUGE */
+    .gauge-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 4px;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 260px;
+      overflow: visible;
+    }
+
+    .gauge-arc {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-readout {
+      position: absolute;
+      bottom: 4px;
+      text-align: center;
+    }
+
+    .gauge-liters {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gauge-unit {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .gauge-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ALERTS */
+    .alert-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.45;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: rgba(11, 18, 32, 0.8);
+      border: 1px solid var(--border-soft);
+      color: #cbd5e1;
+    }
+
+    .alert-box.is-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .alert-box.is-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+    }
+
+    /* GRIDS & STATS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val small {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    /* PROGRESS BAR */
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease, background-color 0.3s ease;
+      background: var(--emerald);
+    }
+
+    /* OIL DIPSTICK SUBSECTION */
+    .oil-sub {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .oil-panel {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .oil-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .oil-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 13px;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 13px;
+      min-height: 44px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 38px; padding: 8px 10px; font-size: 12px; border-radius: 10px; }
+
+    .btn-primary { background: linear-gradient(90deg, var(--teal), var(--teal-dark)); color: #04131f; }
+    .btn-teal { background: var(--teal); color: #04131f; }
+    .btn-emerald { background: var(--emerald); color: #04131f; }
+    .btn-amber { background: var(--amber); color: #0b1220; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
+    .btn-ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border-soft); }
+    .btn-soft-teal { background: rgba(45, 212, 191, 0.14); color: var(--teal); border: 1px solid rgba(45, 212, 191, 0.38); }
+    .btn-soft-emerald { background: rgba(34, 197, 94, 0.15); color: var(--emerald); border: 1px solid rgba(34, 197, 94, 0.38); }
+    .btn-soft-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.42); }
+
+    /* INPUTS */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 10px 12px;
+      min-height: 42px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--teal); }
+    .input-mono { font-family: var(--font-mono); font-weight: 700; }
+
+    /* SEGMENTS & CHIPS */
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .seg-btn.is-active { background: var(--card-2); color: var(--text); }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .chip-es { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); color: #86efac; }
+    .chip-filter.is-active { background: rgba(45, 212, 191, 0.18); border-color: rgba(45, 212, 191, 0.5); color: var(--teal); }
+
+    /* GPS */
+    .gps-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .gps-metrics > div:nth-child(2) {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* LISTS */
+    .list-stack { display: flex; flex-direction: column; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .item-meta { min-width: 0; flex: 1; }
+    .item-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+    /* DIRECTORY */
+    details.dir-details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    details.dir-details summary {
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+    }
+
+    details.dir-details summary::-webkit-details-marker { display: none; }
+
+    .dir-list {
+      margin-top: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dir-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    .check-row input {
+      margin-top: 2px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 50;
+      background: rgba(17, 26, 46, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      min-height: 48px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.is-active {
+      color: var(--teal);
+      background: rgba(45, 212, 191, 0.14);
+    }
+
+    /* MODALS (STRICTLY HIDDEN ON START) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      background: rgba(5, 9, 18, 0.85);
+      backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* TOASTS */
+    .toast-wrap {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 380px;
+      z-index: 1200;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+    }
+
+    .toast-ok { background: var(--emerald); color: #05131f; border-color: transparent; }
+    .toast-err { background: var(--red); color: #fff; border-color: transparent; }
+
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .text-teal { color: var(--teal); }
+    .text-emerald { color: var(--emerald); }
+    .text-amber { color: var(--amber); }
+    .text-red { color: var(--red); }
+    .text-muted { color: var(--muted); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- HEADER SUPERIOR FIJO -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 14l4-4" />
+            <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+            <circle cx="12" cy="14" r="2" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1 class="brand-title">CieloTrack</h1>
+          <p id="hdr-sub" class="brand-sub">Daewoo Cielo 2000 • 11.4 km/L</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-hdr-install" type="button" class="btn-install-hdr" data-action="install-pwa">📲 Instalar</button>
+        <button id="btn-hdr-fuel" type="button" class="fuel-pill-hdr" data-action="go-tab" data-tab="refuel">
+          <span id="hdr-dot" class="status-dot"></span>
+          <span id="hdr-fuel">36.3 L</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="app-main">
+
+      <!-- ===================================================== -->
+      <!-- PESTAÑA 1: TABLERO                                    -->
+      <!-- ===================================================== -->
+      <section id="tab-dashboard" class="tab-view is-active">
+
+        <!-- Medidor de Gasolina -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="stat-label">Nivel Estimado de Tanque</span>
+            <span id="gauge-badge" class="badge badge-teal">Nivel óptimo</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 260 150" aria-label="Medidor de gasolina">
+              <path d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="#1e2d4a" stroke-width="18" stroke-linecap="round" />
+              <path id="gauge-reserve-arc" d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="rgba(239,68,68,0.34)" stroke-width="18" stroke-linecap="butt" stroke-dasharray="330" stroke-dashoffset="289" />
+              <path id="gauge-fill-arc" class="gauge-arc" d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="#2dd4bf" stroke-width="18" stroke-linecap="round" stroke-dasharray="330" stroke-dashoffset="30" />
+              <text x="18" y="148" fill="#ef4444" font-size="12" font-weight="800" font-family="monospace">E</text>
+              <text x="232" y="148" fill="#2dd4bf" font-size="12" font-weight="800" font-family="monospace">F</text>
+            </svg>
+            <div class="gauge-readout">
+              <div><span id="gauge-liters" class="gauge-liters">36.3</span> <span class="gauge-unit">L</span></div>
+              <div id="gauge-pct" class="gauge-pct">91% • de 40 L</div>
+            </div>
+          </div>
+
+          <div id="reserve-banner" class="alert-box">
+            <span id="reserve-icon">🛡️</span>
+            <span id="reserve-text">Pila protegida. Mantén al menos <strong>5 L</strong> para evitar recalentamiento.</span>
+          </div>
+        </div>
+
+        <!-- Autonomía libre / límite + Viajes a San Joaquín -->
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Autonomía libre</div>
+            <div class="stat-val text-emerald"><span id="stat-free-km">356.8</span> <small>km</small></div>
+            <div class="stat-note">Sin tocar <span id="stat-res-lbl">5</span> L de reserva</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Autonomía límite</div>
+            <div class="stat-val text-teal"><span id="stat-limit-km">413.8</span> <small>km</small></div>
+            <div class="stat-note">Hasta quedar seco</div>
+          </div>
+
+          <div id="trips-card" class="stat-card" style="grid-column: 1 / -1; border-color: rgba(45, 212, 191, 0.35);">
+            <div class="row-between">
+              <div class="stat-label">Viajes a San Joaquín (ida y vuelta)</div>
+              <span id="trips-reserve-badge" class="badge badge-warn hidden">⚠ En reserva de pila</span>
+            </div>
+            <div class="stat-val text-amber" style="display:flex; align-items:baseline; gap:6px; flex-wrap:wrap;">
+              <span><span id="stat-trips">6</span> <small id="stat-trips-unit">viajes</small></span>
+              <span id="stat-trips-dec" class="text-muted" style="font-size:14px; font-weight:700;">(6.3)</span>
+            </div>
+            <div id="stat-trips-note" class="stat-note">+19.0 km límite extra • Sobre autonomía límite (65.8 km c/u)</div>
+          </div>
+        </div>
+
+        <!-- Botón destacado Recorrido por Lugares -->
+        <button type="button" class="btn btn-primary btn-block" data-action="go-places-calc" style="justify-content:space-between; padding:14px 16px;">
+          <span>📍 Registrar recorrido por lugares</span>
+          <span style="font-size:11px; background:rgba(0,0,0,0.18); padding:4px 8px; border-radius:8px;">Origen → Destino</span>
+        </button>
+
+        <!-- TARJETA ACEITE DE MOTOR (20W-50 Mineral • 5.000 km • SIN FILTRO) -->
+        <div id="oil-card" class="card card-amber">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h2 class="card-title" style="margin:0;">🛢️ Aceite de Motor</h2>
+            <span id="oil-badge" class="badge badge-warn">CAMBIO PENDIENTE</span>
+          </div>
+
+          <div id="oil-pending-view">
+            <p style="margin:0 0 12px; font-size:12px; line-height:1.45; color:#fde68a;">
+              <strong id="oil-pending-type">20W-50 Mineral</strong> • cada <strong id="oil-pending-int">5,000</strong> km. Aceite negro / km sin registrar desde el último cambio.
+            </p>
+            <button type="button" class="btn btn-emerald btn-block" data-action="oil-register-change">✅ Registrar cambio hecho (iniciar en 0 km)</button>
+          </div>
+
+          <div id="oil-active-view" class="hidden">
+            <div class="row-between" style="align-items:baseline; margin-bottom:6px;">
+              <div class="mono" style="font-size:16px; font-weight:800;">
+                <span id="oil-km-val">0.0</span> <span class="text-muted" style="font-size:12px;">/ <span id="oil-int-val">5,000</span> km</span>
+              </div>
+              <div id="oil-rem-text" class="mono text-emerald" style="font-size:12px; font-weight:800;">Faltan 5,000 km</div>
+            </div>
+            <div class="progress-track">
+              <div id="oil-progress-bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="row-between mt-2" style="font-size:11px; color:var(--muted);">
+              <span id="oil-meta-type">20W-50 Mineral • cada 5,000 km</span>
+              <span id="oil-meta-date">Último cambio: —</span>
+            </div>
+            <button type="button" class="btn btn-soft-emerald btn-sm btn-block mt-3" data-action="oil-register-change">🔄 Registrar nuevo cambio (0 km)</button>
+          </div>
+
+          <!-- Sub-sección: Control de Varilla y Consumo -->
+          <div class="oil-sub">
+            <div class="row-between">
+              <span class="stat-label text-teal">📏 Control de Varilla y Consumo</span>
+              <span id="oil-diag-badge" class="badge badge-teal">Sin rellenos</span>
+            </div>
+
+            <div class="oil-panel">
+              <div class="grid-2">
+                <div class="oil-cell">
+                  <div class="stat-label">Rellenado ciclo</div>
+                  <div class="mono text-amber" style="font-size:15px; font-weight:800; margin-top:2px;"><span id="oil-added-val">0.00</span> <small class="text-muted">L</small></div>
+                </div>
+                <div class="oil-cell">
+                  <div class="stat-label">Km referencia</div>
+                  <div class="mono text-teal" style="font-size:15px; font-weight:800; margin-top:2px;"><span id="oil-ref-km">0.0</span> <small class="text-muted">km</small></div>
+                </div>
+              </div>
+
+              <div id="oil-rate-row" class="row-between hidden" style="background:var(--card); border:1px solid var(--border); border-radius:9px; padding:7px 10px; font-size:11px;">
+                <span>Tasa: <strong id="oil-rate-val" class="mono text-amber">0.00 L / 1.000 km</strong></span>
+                <span class="text-muted">1 L cada <strong id="oil-rate-equiv" class="mono" style="color:var(--text);">—</strong> km</span>
+              </div>
+
+              <div id="oil-diag-msg" style="font-size:11.5px; line-height:1.45; color:#cbd5e1;">
+                Registra rellenos y km para diagnosticar si el consumo de aceite es regular.
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-soft-amber btn-sm btn-block" data-action="open-modal" data-modal="modal-oil-topup">🛢️ + Agregar litros (varilla baja)</button>
+
+            <div id="oil-topup-list-wrap" class="hidden">
+              <div class="stat-label" style="margin-bottom:5px;">Últimos 3 rellenos registrados</div>
+              <div id="oil-topup-list" class="list-stack" style="gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ODÓMETRO GPS EN VIVO -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h2 class="card-title" style="margin:0;">🛰️ Odómetro GPS en Vivo</h2>
+            <span id="gps-status" class="badge badge-teal">Listo</span>
+          </div>
+
+          <div class="gps-metrics">
+            <div>
+              <div class="stat-label">Distancia</div>
+              <div class="mono" style="font-size:17px; font-weight:800; margin-top:3px;"><span id="gps-km">0.00</span> <small class="text-muted" style="font-size:10px;">km</small></div>
+            </div>
+            <div>
+              <div class="stat-label">Velocidad</div>
+              <div class="mono text-teal" style="font-size:17px; font-weight:800; margin-top:3px;"><span id="gps-speed">0</span> <small class="text-muted" style="font-size:10px;">km/h</small></div>
+            </div>
+            <div>
+              <div class="stat-label">Consumo</div>
+              <div class="mono text-amber" style="font-size:17px; font-weight:800; margin-top:3px;"><span id="gps-liters">0.00</span> <small class="text-muted" style="font-size:10px;">L</small></div>
+            </div>
+          </div>
+
+          <div id="gps-err" class="alert-box is-danger hidden mt-2"></div>
+
+          <div class="grid-3 mt-3">
+            <button id="btn-gps-start" type="button" class="btn btn-teal btn-sm" data-action="gps-start">▶ Iniciar GPS</button>
+            <button id="btn-gps-pause" type="button" class="btn btn-ghost btn-sm" data-action="gps-pause" disabled>⏸ Pausar</button>
+            <button id="btn-gps-demo" type="button" class="btn btn-soft-amber btn-sm" data-action="gps-demo">⚡ Modo Demo</button>
+          </div>
+          <div class="grid-2 mt-2">
+            <button id="btn-gps-reset" type="button" class="btn btn-ghost btn-sm" data-action="gps-reset">↺ Reiniciar</button>
+            <button id="btn-gps-save" type="button" class="btn btn-emerald btn-sm" data-action="gps-save" disabled>💾 Finalizar y descontar</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PESTAÑA 2: RECORRIDOS                                 -->
+      <!-- ===================================================== -->
+      <section id="tab-routes" class="tab-view">
+
+        <!-- Registrar Recorrido por Lugares -->
+        <div class="card card-accent">
+          <div class="row-between" style="align-items:flex-start; margin-bottom:10px;">
+            <div>
+              <h2 class="card-title">🗺️ Registrar Recorrido por Lugares</h2>
+              <p class="card-sub">Calcula distancia por carretera y descuenta litros</p>
+            </div>
+            <button type="button" class="btn btn-soft-emerald btn-sm" data-action="open-modal" data-modal="modal-add-loc" style="min-height:32px; padding:5px 9px; font-size:11px;">+ Nueva ubicación</button>
+          </div>
+
+          <!-- 3 chips de prueba rápida -->
+          <div class="chips-wrap" style="margin-bottom:12px;">
+            <button type="button" class="chip chip-es" data-action="quick-route" data-orig="E/S Palmarejo" data-dest="Ricardo Urriera, Valencia">⚡ E/S Palmarejo → Ricardo Urriera</button>
+            <button type="button" class="chip chip-es" data-action="quick-route" data-orig="E/S Los Guayos 2 (después de E/S Bohío)" data-dest="Ricardo Urriera, Valencia">⚡ E/S Los Guayos 2 → Ricardo Urriera</button>
+            <button type="button" class="chip" data-action="quick-route" data-orig="Ricardo Urriera, Valencia" data-dest="Planta de Embutidos Purolomo">⚡ Ricardo Urriera → Purolomo</button>
+          </div>
+
+          <!-- Selector de modo -->
+          <div class="seg-control">
+            <button id="subtab-places-btn" type="button" class="seg-btn is-active" data-action="route-mode" data-mode="places">Origen → Destino</button>
+            <button id="subtab-text-btn" type="button" class="seg-btn" data-action="route-mode" data-mode="text">Texto rápido</button>
+          </div>
+
+          <!-- Modo Origen -> Destino -->
+          <div id="subtab-places-pane" class="mt-3">
+            <div id="waypoints-list" class="list-stack" style="gap:8px;"></div>
+            <div class="row-between mt-2">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="wp-add">+ Parada</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="wp-swap">⇅ Intercambiar</button>
+            </div>
+          </div>
+
+          <!-- Modo Texto rápido -->
+          <div id="subtab-text-pane" class="mt-3 hidden">
+            <div class="field">
+              <label for="txt-quick-route">Escribe lugares separados por "a", "-", "->" o ","</label>
+              <input id="txt-quick-route" type="text" class="input" placeholder="Ej: E/S Palmarejo a Ricardo Urriera" />
+            </div>
+          </div>
+
+          <!-- Casilla Ida y vuelta (x2) -->
+          <label class="check-row mt-3" style="align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:11px; padding:9px 12px;">
+            <input id="chk-route-roundtrip" type="checkbox" />
+            <span><strong>Ida y vuelta (×2)</strong> <span class="text-muted">— duplica km y litros</span></span>
+          </label>
+
+          <button id="btn-calc-route" type="button" class="btn btn-teal btn-block mt-3" data-action="calc-route">Calcular trayecto</button>
+
+          <div id="route-calc-err" class="alert-box is-danger hidden mt-2"></div>
+
+          <!-- Vista previa antes de descontar -->
+          <div id="route-preview" class="hidden mt-3" style="background:var(--bg); border:1px solid var(--border-soft); border-radius:14px; padding:12px;">
+            <div style="margin-bottom:8px;">
+              <span id="prev-source-badge" class="badge badge-ok">✓ Ruta carretera (OSRM)</span>
+              <div id="prev-label" style="font-size:13px; font-weight:800; margin-top:6px;"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="prev-km">Distancia base (km)</label>
+                <input id="prev-km" type="number" step="0.1" min="0.1" class="input input-mono" />
+              </div>
+              <div class="field">
+                <label for="prev-cond">Tipo de manejo</label>
+                <select id="prev-cond" class="select">
+                  <option value="1">Normal (100%)</option>
+                  <option value="1.12">Autopista (+12%)</option>
+                  <option value="0.85">Cola / A/C (-15%)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="check-row mt-2" style="align-items:center; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 10px;">
+              <input id="chk-prev-roundtrip" type="checkbox" />
+              <span><strong>Ida y vuelta (×2)</strong> • Total efectivo: <strong id="prev-total-km" class="mono text-teal">0.0 km</strong></span>
+            </label>
+
+            <div class="mt-3" style="background:var(--card); border:1px solid var(--border); border-radius:11px; padding:10px; font-size:12px; display:flex; flex-direction:column; gap:6px;">
+              <div class="row-between">
+                <span class="text-muted">Litros a restar:</span>
+                <strong id="prev-liters" class="mono text-amber" style="font-size:14px;">-0.00 L</strong>
+              </div>
+              <div class="row-between">
+                <span class="text-muted">Proyección del tanque:</span>
+                <strong id="prev-proj" class="mono" style="font-size:14px;">36.3 L → 36.3 L</strong>
+              </div>
+            </div>
+
+            <div id="prev-reserve-warn" class="alert-box is-danger hidden mt-2">
+              <span>🚨</span>
+              <span><strong>¡Alerta de reserva!</strong> Quedarías por debajo de <span id="prev-res-val">5</span> L (protege la pila).</span>
+            </div>
+
+            <button type="button" class="btn btn-emerald btn-block mt-3" data-action="confirm-route">✅ Confirmar y descontar</button>
+          </div>
+        </div>
+
+        <!-- Rutas Frecuentes -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h2 class="card-title" style="margin:0;">⭐ Rutas Frecuentes</h2>
+            <span id="routes-count" class="text-muted" style="font-size:11px;">5 rutas</span>
+          </div>
+          <div id="frequent-routes-list" class="list-stack"></div>
+        </div>
+
+        <!-- Descontar km manual o guardar ruta -->
+        <div class="card">
+          <h2 class="card-title">✍️ Descontar km manual o guardar ruta</h2>
+          <div class="grid-2 mt-2">
+            <input id="manual-km" type="number" step="0.1" min="0.1" class="input input-mono" placeholder="Km (ej. 12.5)" />
+            <input id="manual-desc" type="text" class="input" placeholder="Nombre del trayecto" />
+          </div>
+          <label class="check-row mt-2" style="align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:11px; padding:9px 12px;">
+            <input id="chk-manual-roundtrip" type="checkbox" />
+            <span><strong>Ida y vuelta (×2)</strong> <span class="text-muted">— multiplica los km al descontar</span></span>
+          </label>
+          <div id="manual-km-preview" class="mt-2 hidden" style="background:var(--bg); border:1px solid var(--border-soft); border-radius:10px; padding:8px 12px; font-size:12px; color:#cbd5e1;"></div>
+          <div class="grid-2 mt-2">
+            <button type="button" class="btn btn-soft-teal btn-sm" data-action="manual-deduct">Descontar km</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="save-freq-route">+ Guardar ruta</button>
+          </div>
+        </div>
+
+        <!-- Directorio desplegable -->
+        <details class="dir-details">
+          <summary>
+            <span>📍 Directorio de ubicaciones (<span id="dir-count">31</span>)</span>
+            <span class="text-muted" style="font-size:11px;">Tocar para ver ▼</span>
+          </summary>
+          <div class="mt-2">
+            <button type="button" class="btn btn-soft-emerald btn-sm btn-block" data-action="open-modal" data-modal="modal-add-loc">+ Nueva ubicación</button>
+          </div>
+          <div id="dir-list" class="dir-list"></div>
+        </details>
+
+        <datalist id="locations-datalist"></datalist>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PESTAÑA 3: SURTIR                                     -->
+      <!-- ===================================================== -->
+      <section id="tab-refuel" class="tab-view">
+        <div class="card">
+          <h2 class="card-title">⛽ Surtir Gasolina</h2>
+          <p class="card-sub">Nivel actual: <strong id="refuel-curr" class="mono" style="color:var(--text)">36.3 L</strong> de <span id="refuel-cap" class="mono">40</span> L</p>
+
+          <div class="grid-3 mt-3">
+            <button type="button" class="btn btn-ghost btn-sm" data-action="refuel-quick" data-liters="5">+5 L</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="refuel-quick" data-liters="10">+10 L</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="refuel-quick" data-liters="15">+15 L</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="refuel-quick" data-liters="20">+20 L</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="refuel-quick" data-liters="30">+30 L</button>
+            <button type="button" class="btn btn-soft-emerald btn-sm" data-action="refuel-fill">Llenar (40 L)</button>
+          </div>
+
+          <form id="refuel-form" class="list-stack mt-3">
+            <div class="field">
+              <label for="refuel-liters">Litros surtidos *</label>
+              <input id="refuel-liters" type="number" step="0.1" min="0.5" required class="input input-mono" placeholder="Ej. 15" />
+            </div>
+
+            <div class="field">
+              <label for="refuel-station">Estación de Servicio</label>
+              <input id="refuel-station" type="text" class="input" placeholder="Selecciona un chip o escribe el nombre" />
+              <div id="station-chips" class="chips-wrap mt-2"></div>
+            </div>
+
+            <div class="field">
+              <label for="refuel-note">Nota / Costo (opcional)</label>
+              <input id="refuel-note" type="text" class="input" placeholder="Ej. $7.50 • Sin cola" />
+            </div>
+
+            <div class="list-stack" style="gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px;">
+              <label class="check-row" style="align-items:center;">
+                <input id="chk-refuel-reserve" type="checkbox" />
+                <span>Estaba en reserva / corcobeó (calibrar)</span>
+              </label>
+              <label class="check-row" style="align-items:center;">
+                <input id="chk-refuel-full" type="checkbox" />
+                <span>Tanque lleno al tope (<span id="refuel-full-lbl">40</span> L)</span>
+              </label>
+            </div>
+
+            <div id="refuel-cal-preview" class="alert-box hidden">
+              <span>📊</span>
+              <div style="flex:1;">
+                <div id="refuel-cal-text"></div>
+                <label class="check-row mt-2" style="align-items:center;">
+                  <input id="chk-apply-cal" type="checkbox" checked />
+                  <span>Aplicar este rendimiento real a CieloTrack</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-emerald btn-block">⛽ Registrar recarga</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PESTAÑA 4: HISTORIAL Y AJUSTES                        -->
+      <!-- ===================================================== -->
+      <section id="tab-history" class="tab-view">
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h2 class="card-title" style="margin:0;">📜 Historial</h2>
+            <span class="text-muted" style="font-size:11px;">↩ Deshacer revierte todo</span>
+          </div>
+          <div class="chips-wrap" style="margin-bottom:10px;">
+            <button type="button" class="chip chip-filter is-active" data-action="hist-filter" data-filter="all">Todos</button>
+            <button type="button" class="chip chip-filter" data-action="hist-filter" data-filter="trip">Recorridos</button>
+            <button type="button" class="chip chip-filter" data-action="hist-filter" data-filter="refuel">Gasolina</button>
+            <button type="button" class="chip chip-filter" data-action="hist-filter" data-filter="oil">Aceite</button>
+          </div>
+          <div id="history-list" class="list-stack"></div>
+        </div>
+
+        <!-- Ajustes y Calculadora -->
+        <div class="card card-accent">
+          <h2 class="card-title">⚙️ Ajustes y Calculadora</h2>
+          <form id="settings-form" class="list-stack mt-2">
+            <div class="grid-2">
+              <div class="field">
+                <label for="set-fuel">Litros actuales (L)</label>
+                <input id="set-fuel" type="number" step="0.1" min="0" required class="input input-mono" />
+              </div>
+              <div class="field">
+                <label for="set-cap">Capacidad tanque (L)</label>
+                <input id="set-cap" type="number" step="0.5" min="10" max="120" required class="input input-mono" />
+              </div>
+              <div class="field">
+                <label for="set-res">Reserva pila (L)</label>
+                <input id="set-res" type="number" step="0.5" min="1" max="15" required class="input input-mono" />
+              </div>
+              <div class="field">
+                <label for="set-eff">Rendimiento (km/L)</label>
+                <input id="set-eff" type="number" step="0.1" min="2" max="30" required class="input input-mono" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="set-oil-int">Intervalo aceite (km)</label>
+              <input id="set-oil-int" type="number" step="100" min="500" max="20000" required class="input input-mono" />
+            </div>
+            <button type="submit" class="btn btn-emerald btn-block">Guardar ajustes</button>
+          </form>
+
+          <div style="border-top:1px solid var(--border); margin-top:14px; padding-top:14px;">
+            <div class="stat-label" style="margin-bottom:8px;">Calculadora rápida (km ÷ litros)</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="calc-km">Km recorridos</label>
+                <input id="calc-km" type="number" step="0.1" min="1" class="input input-mono" placeholder="Ej. 206.1" />
+              </div>
+              <div class="field">
+                <label for="calc-l">Litros gastados</label>
+                <input id="calc-l" type="number" step="0.1" min="0.5" class="input input-mono" placeholder="Ej. 18" />
+              </div>
+            </div>
+            <div class="row-between mt-3" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
+              <div>
+                <div class="stat-label">Resultado</div>
+                <div id="calc-out" class="mono text-teal" style="font-size:18px; font-weight:800;">— km/L</div>
+              </div>
+              <button id="btn-apply-eff" type="button" class="btn btn-teal btn-sm" data-action="apply-calc-eff" disabled>Aplicar rendimiento</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Respaldo y Restauración JSON -->
+        <div class="card">
+          <h2 class="card-title">💾 Respaldo y Restauración (JSON)</h2>
+          <p class="card-sub">Guarda o recupera gasolina, aceite, historial, rutas y ubicaciones.</p>
+          <div class="grid-2 mt-3">
+            <button type="button" class="btn btn-soft-emerald btn-sm" data-action="backup-dl">⬇️ Descargar .json</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="backup-copy">📋 Copiar respaldo</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              ⬆️ Subir .json
+              <input id="input-backup-file" type="file" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-soft-teal btn-sm" data-action="open-restore">♻️ Restaurar respaldo</button>
+          </div>
+        </div>
+
+        <!-- Instalar como App (PWA) -->
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="img-icon-preview" alt="Ícono CieloTrack" width="44" height="44" style="border-radius:12px; border:1px solid var(--border); background:var(--bg); flex-shrink:0;" />
+            <div>
+              <h2 class="card-title" style="margin:0;">📲 Instalar como App (PWA)</h2>
+              <p class="card-sub">Agrégalo a tu pantalla de inicio en Chrome o Safari.</p>
+            </div>
+          </div>
+          <div class="grid-2 mt-3">
+            <button type="button" class="btn btn-teal btn-sm" data-action="install-pwa">Instalar / Guía</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="dl-icon">⬇️ Ícono PNG</button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (4 PESTAÑAS) -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-btn is-active" data-action="go-tab" data-tab="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+        <span>Tablero</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="go-tab" data-tab="routes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Recorridos</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="go-tab" data-tab="refuel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M15 11h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"/><path d="M19 7l2 2-2 2"/><path d="M6 10h6"/></svg>
+        <span>Surtir</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="go-tab" data-tab="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Historial</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALES (INICIAN ESTRICTAMENTE OCULTOS)                   -->
+  <!-- ========================================================= -->
+
+  <!-- MODAL: AGREGAR LITROS ACEITE (VARILLA BAJA) -->
+  <div id="modal-oil-topup" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">🛢️ Agregar Aceite (Varilla Baja)</h3>
+        <button type="button" class="modal-close" data-action="close-modal" data-modal="modal-oil-topup">✕</button>
+      </div>
+      <form id="form-oil-topup" class="list-stack">
+        <p class="card-sub">Registra cuántos litros de <strong>20W-50 Mineral</strong> agregaste para diagnosticar el consumo.</p>
+        <div class="chips-wrap">
+          <button type="button" class="chip" data-action="oil-quick-l" data-liters="0.25">+0.25 L (¼)</button>
+          <button type="button" class="chip" data-action="oil-quick-l" data-liters="0.5">+0.5 L (½)</button>
+          <button type="button" class="chip" data-action="oil-quick-l" data-liters="0.75">+0.75 L (¾)</button>
+          <button type="button" class="chip" data-action="oil-quick-l" data-liters="1.0">+1.0 L</button>
+        </div>
+        <div class="field">
+          <label for="oil-topup-liters">Litros agregados *</label>
+          <input id="oil-topup-liters" type="number" step="0.05" min="0.05" max="5" required class="input input-mono" placeholder="Ej. 0.50" />
+        </div>
+        <div class="field">
+          <label for="oil-topup-note">Nota opcional</label>
+          <input id="oil-topup-note" type="text" class="input" placeholder="Ej. Varilla en mínimo, se completó" />
+        </div>
+        <div class="grid-2 mt-2">
+          <button type="button" class="btn btn-ghost" data-action="close-modal" data-modal="modal-oil-topup">Cancelar</button>
+          <button type="submit" class="btn btn-emerald">Guardar relleno</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA UBICACIÓN -->
+  <div id="modal-add-loc" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">📍 Nueva Ubicación</h3>
+        <button type="button" class="modal-close" data-action="close-modal" data-modal="modal-add-loc">✕</button>
+      </div>
+      <form id="form-add-loc" class="list-stack">
+        <div class="field">
+          <label for="loc-name">Nombre del lugar *</label>
+          <input id="loc-name" type="text" required class="input" placeholder="Ej. E/S San Diego, Casa..." />
+        </div>
+        <label class="check-row" style="align-items:center;">
+          <input id="loc-is-station" type="checkbox" />
+          <span>⛽ Es Estación de Servicio (aparecerá en Surtir)</span>
+        </label>
+
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:12px; display:flex; flex-direction:column; gap:9px;">
+          <div class="stat-label text-teal">Coordenadas</div>
+          <button type="button" class="btn btn-soft-teal btn-sm btn-block" data-action="loc-gps">📍 Usar mi GPS actual</button>
+          <div style="display:flex; gap:6px;">
+            <input id="loc-search" type="text" class="input" style="font-size:12px; padding:8px 10px;" placeholder="🔍 Buscar en Carabobo" />
+            <button type="button" class="btn btn-ghost btn-sm" data-action="loc-search">Buscar</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="loc-lat">Latitud *</label>
+              <input id="loc-lat" type="number" step="0.0001" required class="input input-mono" style="font-size:12px;" placeholder="10.2044" />
+            </div>
+            <div class="field">
+              <label for="loc-lng">Longitud *</label>
+              <input id="loc-lng" type="number" step="0.0001" required class="input input-mono" style="font-size:12px;" placeholder="-67.9209" />
+            </div>
+          </div>
+          <div id="loc-status" class="hidden" style="font-size:11px; font-weight:600;"></div>
+        </div>
+
+        <div class="grid-2 mt-2">
+          <button type="button" class="btn btn-ghost" data-action="close-modal" data-modal="modal-add-loc">Cancelar</button>
+          <button type="submit" class="btn btn-emerald">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GUÍA DE INSTALACIÓN PWA -->
+  <div id="modal-install" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">📲 Instalar CieloTrack</h3>
+        <button type="button" class="modal-close" data-action="close-modal" data-modal="modal-install">✕</button>
+      </div>
+      <div class="list-stack" style="font-size:12px; line-height:1.5; color:#cbd5e1;">
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px;">
+          <div class="text-emerald" style="font-weight:800; margin-bottom:4px;">🤖 Android (Google Chrome)</div>
+          1. Toca el menú <strong>⋮</strong> en la esquina superior derecha.<br/>
+          2. Selecciona <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.
+        </div>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px;">
+          <div class="text-teal" style="font-weight:800; margin-bottom:4px;">🍎 iPhone (Safari)</div>
+          1. Toca el botón <strong>Compartir</strong> abajo.<br/>
+          2. Elige <strong>Agregar a inicio</strong> y confirma.
+        </div>
+      </div>
+      <div class="mt-3">
+        <button type="button" class="btn btn-teal btn-block" data-action="close-modal" data-modal="modal-install">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESTAURAR RESPALDO JSON -->
+  <div id="modal-restore" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">♻️ Restaurar Respaldo</h3>
+        <button type="button" class="modal-close" data-action="close-modal" data-modal="modal-restore">✕</button>
+      </div>
+      <div class="list-stack">
+        <div class="field">
+          <label for="txt-restore-json">Pega aquí tu texto JSON de respaldo</label>
+          <textarea id="txt-restore-json" class="textarea input-mono" rows="5" style="font-size:11px;" placeholder='{"app":"CieloTrack", ...}'></textarea>
+        </div>
+        <div id="restore-err" class="alert-box is-danger hidden"></div>
+        <div id="restore-preview" class="hidden" style="background:var(--bg); border:1px solid rgba(34,197,94,0.4); border-radius:12px; padding:10px; font-size:12px;">
+          <div class="text-emerald" style="font-weight:800; margin-bottom:4px;">✓ Respaldo válido verificado</div>
+          <div id="restore-summary" class="text-muted"></div>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-ghost" data-action="close-modal" data-modal="modal-restore">Cancelar</button>
+          <button id="btn-confirm-restore" type="button" class="btn btn-emerald" data-action="confirm-restore" disabled>Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. HELPERS SEGUROS DE DOM Y ALMACENAMIENTO
+      // =========================================================
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      const memFallback = {};
+      const safeStorage = {
+        get: function (key) {
+          try {
+            const v = window.localStorage.getItem(key);
+            if (v !== null) return v;
+          } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(memFallback, key) ? memFallback[key] : null;
+        },
+        set: function (key, val) {
+          memFallback[key] = val;
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {}
+        }
+      };
+
+      const STORAGE_KEY = 'cielotrack_state_v1';
+
+      // =========================================================
+      // 2. 31 UBICACIONES BASE PRECARGADAS
+      // =========================================================
+      const BASE_LOCATIONS = [
+        // Estaciones de Servicio (5)
+        { id: 'b1', name: 'E/S El Prado', lat: 10.1587, lng: -68.0244, isStation: true },
+        { id: 'b2', name: 'E/S Palmarejo', lat: 10.2549, lng: -67.8235, isStation: true },
+        { id: 'b3', name: 'E/S Los Guayos 2 (después de E/S Bohío)', lat: 10.2044, lng: -67.9209, isStation: true },
+        { id: 'b4', name: 'E/S El Bohío', lat: 10.1959, lng: -67.9332, isStation: true },
+        { id: 'b5', name: 'E/S Bosqueserino', lat: 10.2286, lng: -67.9592, isStation: true },
+        // Lugares (26)
+        { id: 'b6', name: 'Ricardo Urriera, Valencia', lat: 10.1428, lng: -68.0203, isStation: false },
+        { id: 'b7', name: 'Virgen del Carmen, San Joaquín', lat: 10.2533, lng: -67.7836, isStation: false },
+        { id: 'b8', name: 'Planta de Embutidos Purolomo', lat: 10.1903, lng: -67.9522, isStation: false },
+        { id: 'b9', name: 'Ciudad Traki, Guacara', lat: 10.2159, lng: -67.8955, isStation: false },
+        { id: 'b10', name: 'Comeval Sur (La Cancha)', lat: 10.1407, lng: -68.0164, isStation: false },
+        { id: 'b11', name: 'Los Aviadores, Maracay', lat: 10.1882, lng: -67.5800, isStation: false },
+        { id: 'b12', name: '18 de Octubre, San Joaquín', lat: 10.2566, lng: -67.7897, isStation: false },
+        { id: 'b13', name: 'Iglesia Gran Comisión, Valencia', lat: 10.1855, lng: -68.0063, isStation: false },
+        { id: 'b14', name: 'Metrópolis, San Diego', lat: 10.1843, lng: -67.9742, isStation: false },
+        { id: 'b15', name: 'Colegio Santa Rosa, Valencia', lat: 10.1641, lng: -67.9968, isStation: false },
+        { id: 'b16', name: 'Cerámicas Carabobo, Los Guayos', lat: 10.2074, lng: -67.9158, isStation: false },
+        { id: 'b17', name: 'Ambulatorio de Los Guayos', lat: 10.1889, lng: -67.9368, isStation: false },
+        { id: 'b18', name: 'Farmacia San Anselmo, Av. Lara', lat: 10.1778, lng: -68.0047, isStation: false },
+        { id: 'b19', name: 'CE Fénix, Zona Industrial Valencia', lat: 10.1708, lng: -67.9807, isStation: false },
+        { id: 'b20', name: 'CC ARA, Valencia', lat: 10.1753, lng: -67.9777, isStation: false },
+        { id: 'b21', name: 'La Isabelica, Valencia', lat: 10.1636, lng: -67.9728, isStation: false },
+        { id: 'b22', name: 'SACS / Redoma de Guaparo, Valencia', lat: 10.2299, lng: -68.0106, isStation: false },
+        { id: 'b23', name: 'Lago Jardín, Guacara', lat: 10.2305, lng: -67.8470, isStation: false },
+        { id: 'b24', name: 'Villas del Centro, San Joaquín', lat: 10.2534, lng: -67.8155, isStation: false },
+        { id: 'b25', name: 'Plaza Bolívar, Valencia', lat: 10.1806, lng: -68.0036, isStation: false },
+        { id: 'b26', name: 'C.C. Sambil, Naguanagua', lat: 10.2356, lng: -68.0046, isStation: false },
+        { id: 'b27', name: 'C.C. Cristal, Naguanagua', lat: 10.2389, lng: -68.0085, isStation: false },
+        { id: 'b28', name: 'Plaza Bolívar, Guacara', lat: 10.2261, lng: -67.8778, isStation: false },
+        { id: 'b29', name: 'Plaza Bolívar, San Joaquín', lat: 10.2625, lng: -67.7867, isStation: false },
+        { id: 'b30', name: 'C.C. Fin de Siglo, San Diego', lat: 10.2096, lng: -67.9597, isStation: false },
+        { id: 'b31', name: 'Parque Negra Hipólita, Valencia', lat: 10.2145, lng: -68.0028, isStation: false }
+      ];
+
+      function createDefaultState() {
+        return {
+          vehicle: 'Daewoo Cielo 2000',
+          tankCapacity: 40,
+          currentLiters: 36.3,
+          efficiency: 11.4,
+          reserveLiters: 5,
+          kmSinceCal: 0,
+          litersAddedSinceCal: 0,
+          oil: {
+            type: '20W-50 Mineral',
+            intervalKm: 5000,
+            pending: true,
+            kmSinceChange: 0,
+            lastChangeDate: null,
+            topUps: [],
+            kmSinceFirstTopUp: 0
+          },
+          customLocations: [],
+          routes: [
+            { id: 'r1', name: 'Ricardo Urriera ↔ Virgen del Carmen', km: 32.9, builtin: true },
+            { id: 'r2', name: 'Ricardo Urriera ↔ Planta Purolomo', km: 12.5, builtin: true },
+            { id: 'r3', name: 'Ricardo Urriera ↔ E/S Los Guayos 2', km: 16.5, builtin: true },
+            { id: 'r4', name: 'Ricardo Urriera ↔ Metrópolis, San Diego', km: 9.8, builtin: true },
+            { id: 'r5', name: 'Ricardo Urriera ↔ E/S El Prado', km: 3.6, builtin: true }
+          ],
+          history: []
+        };
+      }
+
+      // =========================================================
+      // 3. UTILIDADES
+      // =========================================================
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function norm(s) {
+        return String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9\s/]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function fmt(n, dec) {
+        const v = Number(n);
+        return isNaN(v) ? (0).toFixed(dec) : v.toFixed(dec);
+      }
+
+      function fmtInt(n) {
+        return Math.round(Number(n) || 0).toLocaleString('es-VE');
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return '';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString('es-VE', { day: '2-digit', month: 'short' }) + ' ' +
+            d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', hour12: true });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function showToast(msg, kind) {
+        const wrap = $('toast-wrap');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        el.className = 'toast' + (kind === 'ok' ? ' toast-ok' : kind === 'err' ? ' toast-err' : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2800);
+      }
+
+      // =========================================================
+      // 4. MIGRACIÓN Y NORMALIZACIÓN DE ESTADO
+      // =========================================================
+      function migrateState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        const curL = typeof raw.currentLiters === 'number'
+          ? raw.currentLiters
+          : (typeof raw.currentFuel === 'number' ? raw.currentFuel : def.currentLiters);
+
+        const resL = typeof raw.reserveLiters === 'number'
+          ? raw.reserveLiters
+          : (typeof raw.reserve === 'number' ? raw.reserve : def.reserveLiters);
+
+        const rawCustom = Array.isArray(raw.customLocations)
+          ? raw.customLocations
+          : (Array.isArray(raw.customPlaces) ? raw.customPlaces : []);
+        const baseSet = new Set(BASE_LOCATIONS.map(function (b) { return norm(b.name); }));
+        const seen = new Set();
+        const customLocations = [];
+
+        rawCustom.forEach(function (item) {
+          if (!item || !item.name) return;
+          const n = norm(item.name);
+          if (baseSet.has(n) || seen.has(n)) return;
+          seen.add(n);
+          customLocations.push({
+            id: item.id || ('c-' + Date.now() + '-' + customLocations.length),
+            name: String(item.name),
+            lat: Number(item.lat) || 10.18,
+            lng: Number(item.lng) || -68.0,
+            isStation: Boolean(item.isStation || item.type === 'es'),
+            custom: true
+          });
+        });
+
+        const oil = Object.assign({}, def.oil);
+        if (raw.oil && typeof raw.oil === 'object') {
+          oil.type = String(raw.oil.type || raw.oil.viscosity || '20W-50 Mineral');
+          oil.intervalKm = Math.max(500, Number(raw.oil.intervalKm) || 5000);
+          if (typeof raw.oil.pending === 'boolean') {
+            oil.pending = raw.oil.pending;
+          } else if (raw.oil.status === 'active') {
+            oil.pending = false;
+          } else if (raw.oil.status === 'pending') {
+            oil.pending = true;
+          }
+          oil.kmSinceChange = Math.max(0, Number(raw.oil.kmSinceChange) || 0);
+          oil.lastChangeDate = raw.oil.lastChangeDate || null;
+          oil.topUps = Array.isArray(raw.oil.topUps) ? raw.oil.topUps : [];
+          oil.kmSinceFirstTopUp = Math.max(0, Number(raw.oil.kmSinceFirstTopUp || raw.oil.trackingKm) || 0);
+        }
+
+        return {
+          vehicle: String(raw.vehicle || def.vehicle),
+          tankCapacity: Math.max(10, Number(raw.tankCapacity) || def.tankCapacity),
+          currentLiters: Math.max(0, Number(curL)),
+          efficiency: Math.max(2, Number(raw.efficiency) || def.efficiency),
+          reserveLiters: Math.max(1, Number(resL)),
+          kmSinceCal: Math.max(0, Number(raw.kmSinceCal) || 0),
+          litersAddedSinceCal: Math.max(0, Number(raw.litersAddedSinceCal) || 0),
+          oil: oil,
+          customLocations: customLocations,
+          routes: Array.isArray(raw.routes) && raw.routes.length ? raw.routes : def.routes,
+          history: Array.isArray(raw.history) ? raw.history : []
+        };
+      }
+
+      function loadState() {
+        try {
+          const str = safeStorage.get(STORAGE_KEY);
+          if (!str) return createDefaultState();
+          return migrateState(JSON.parse(str));
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let waypoints = ['', ''];
+      let routeMode = 'places';
+      let historyFilter = 'all';
+      let currentPreview = null;
+      let pendingRestore = null;
+      let deferredInstallPrompt = null;
+      let icon192 = '';
+      let icon512 = '';
+
+      const gps = {
+        mode: 'idle',
+        watchId: null,
+        demoTimer: null,
+        lastPos: null,
+        km: 0,
+        speed: 0
+      };
+
+      function saveState() {
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function getAllLocations() {
+        return state.customLocations.concat(BASE_LOCATIONS);
+      }
+
+      // =========================================================
+      // 5. MODALES Y NAVEGACIÓN
+      // =========================================================
+      function openModal(id) {
+        const el = $(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = $(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-overlay.open').forEach(function (m) {
+          m.classList.remove('open');
+        });
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-view').forEach(function (v) { v.classList.remove('is-active'); });
+        document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.remove('is-active'); });
+        const view = $('tab-' + tabName);
+        if (view) view.classList.add('is-active');
+        const btn = document.querySelector('.nav-btn[data-tab="' + tabName + '"]');
+        if (btn) btn.classList.add('is-active');
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+      }
+
+      // =========================================================
+      // 6. RENDERIZADO DE TODA LA INTERFAZ
+      // =========================================================
+      function renderAll() {
+        renderDashboard();
+        renderDatalist();
+        renderFrequentRoutes();
+        renderDirectory();
+        renderRefuel();
+        renderHistoryAndSettings();
+      }
+
+      function renderDashboard() {
+        const cap = state.tankCapacity;
+        const fuel = Math.max(0, Math.min(cap, state.currentLiters));
+        const eff = state.efficiency;
+        const res = state.reserveLiters;
+
+        const pct = Math.round((fuel / cap) * 100);
+        const freeKm = Math.max(0, fuel - res) * eff;
+        const limitKm = Math.max(0, fuel * eff);
+
+        // Viajes a San Joaquín ESTRICTAMENTE sobre autonomía límite
+        const tripsLimit = limitKm / 65.8;
+        const tripsInt = Math.floor(tripsLimit);
+        const extraLimitKm = Math.max(0, limitKm - (tripsInt * 65.8));
+
+        $('hdr-sub').textContent = state.vehicle + ' • ' + fmt(eff, 1) + ' km/L';
+        $('hdr-fuel').textContent = fmt(fuel, 1) + ' L';
+
+        const arcLen = 330;
+        $('gauge-fill-arc').setAttribute('stroke-dashoffset', fmt(arcLen * (1 - fuel / cap), 1));
+        $('gauge-reserve-arc').setAttribute('stroke-dashoffset', fmt(arcLen * (1 - Math.min(1, res / cap)), 1));
+        $('gauge-liters').textContent = fmt(fuel, 1);
+        $('gauge-pct').textContent = pct + '% • de ' + cap + ' L';
+
+        const dot = $('hdr-dot');
+        const badge = $('gauge-badge');
+        const banner = $('reserve-banner');
+        const fillArc = $('gauge-fill-arc');
+
+        if (fuel <= res) {
+          fillArc.setAttribute('stroke', '#ef4444');
+          dot.style.background = '#ef4444';
+          badge.className = 'badge badge-danger';
+          badge.textContent = fuel <= 0.1 ? 'Tanque vacío' : '¡En reserva!';
+          banner.className = 'alert-box is-danger';
+          $('reserve-icon').textContent = '🚨';
+          $('reserve-text').innerHTML = '<strong>¡Protege la pila!</strong> Estás en o por debajo de <strong>' + res + ' L</strong>. Surte pronto para evitar recalentamiento.';
+        } else if (fuel <= 10) {
+          fillArc.setAttribute('stroke', '#f59e0b');
+          dot.style.background = '#f59e0b';
+          badge.className = 'badge badge-warn';
+          badge.textContent = 'Nivel medio-bajo';
+          banner.className = 'alert-box is-warn';
+          $('reserve-icon').textContent = '⚠️';
+          $('reserve-text').innerHTML = 'Quedan <strong>' + fmt(fuel - res, 1) + ' L</strong> libres antes de tocar la reserva de <strong>' + res + ' L</strong>.';
+        } else {
+          fillArc.setAttribute('stroke', '#2dd4bf');
+          dot.style.background = '#2dd4bf';
+          badge.className = 'badge badge-teal';
+          badge.textContent = 'Nivel óptimo';
+          banner.className = 'alert-box';
+          $('reserve-icon').textContent = '🛡️';
+          $('reserve-text').innerHTML = 'Pila protegida. Mantén al menos <strong>' + res + ' L</strong> para evitar recalentamiento.';
+        }
+
+        $('stat-free-km').textContent = fmt(freeKm, 1);
+        $('stat-res-lbl').textContent = res;
+        $('stat-limit-km').textContent = fmt(limitKm, 1);
+
+        const tripsBadge = $('trips-reserve-badge');
+        const tripsCard = $('trips-card');
+        if (fuel <= 0) {
+          $('stat-trips').textContent = '0';
+          $('stat-trips-unit').textContent = 'viajes';
+          $('stat-trips-dec').textContent = '';
+          $('stat-trips-note').textContent = 'Tanque vacío • 0.0 km límite';
+          tripsBadge.classList.remove('hidden');
+          tripsBadge.className = 'badge badge-danger';
+          tripsBadge.textContent = '⚠ Tanque vacío';
+          tripsCard.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+        } else if (fuel <= res) {
+          $('stat-trips').textContent = tripsInt;
+          $('stat-trips-unit').textContent = tripsInt === 1 ? 'viaje' : 'viajes';
+          $('stat-trips-dec').textContent = '(' + fmt(tripsLimit, 1) + ')';
+          $('stat-trips-note').textContent = '+' + fmt(extraLimitKm, 1) + ' km límite extra • Sobre autonomía límite (65.8 km c/u)';
+          tripsBadge.classList.remove('hidden');
+          tripsBadge.className = 'badge badge-warn';
+          tripsBadge.textContent = '⚠ En reserva de pila';
+          tripsCard.style.borderColor = 'rgba(245, 158, 11, 0.55)';
+        } else {
+          $('stat-trips').textContent = tripsInt;
+          $('stat-trips-unit').textContent = tripsInt === 1 ? 'viaje' : 'viajes';
+          $('stat-trips-dec').textContent = '(' + fmt(tripsLimit, 1) + ')';
+          $('stat-trips-note').textContent = '+' + fmt(extraLimitKm, 1) + ' km límite extra • Sobre autonomía límite (65.8 km c/u)';
+          tripsBadge.classList.add('hidden');
+          tripsCard.style.borderColor = 'rgba(45, 212, 191, 0.35)';
+        }
+
+        // Aceite de Motor
+        const oil = state.oil;
+        const oilCard = $('oil-card');
+        const oilBadge = $('oil-badge');
+        const oilInt = oil.intervalKm || 5000;
+        const oilKm = oil.kmSinceChange || 0;
+
+        if (oil.pending) {
+          oilCard.className = 'card card-amber';
+          oilBadge.className = 'badge badge-warn';
+          oilBadge.textContent = 'CAMBIO PENDIENTE';
+          $('oil-pending-view').classList.remove('hidden');
+          $('oil-active-view').classList.add('hidden');
+          $('oil-pending-type').textContent = oil.type;
+          $('oil-pending-int').textContent = fmtInt(oilInt);
+        } else {
+          $('oil-pending-view').classList.add('hidden');
+          $('oil-active-view').classList.remove('hidden');
+          const rem = oilInt - oilKm;
+          const barPct = Math.min(100, Math.max(0, (oilKm / oilInt) * 100));
+          $('oil-km-val').textContent = fmt(oilKm, 1);
+          $('oil-int-val').textContent = fmtInt(oilInt);
+          $('oil-meta-type').textContent = oil.type + ' • cada ' + fmtInt(oilInt) + ' km';
+          $('oil-meta-date').textContent = 'Último cambio: ' + (oil.lastChangeDate || '—');
+          const bar = $('oil-progress-bar');
+          bar.style.width = fmt(barPct, 1) + '%';
+
+          if (oilKm >= oilInt) {
+            oilCard.className = 'card card-danger';
+            oilBadge.className = 'badge badge-danger';
+            oilBadge.textContent = 'CAMBIO VENCIDO';
+            bar.style.background = '#ef4444';
+            $('oil-rem-text').className = 'mono text-red';
+            $('oil-rem-text').textContent = 'Pasado ' + fmt(Math.abs(rem), 0) + ' km';
+          } else if (oilKm >= oilInt - 500) {
+            oilCard.className = 'card card-amber';
+            oilBadge.className = 'badge badge-warn';
+            oilBadge.textContent = 'PRÓXIMO A CAMBIO';
+            bar.style.background = '#f59e0b';
+            $('oil-rem-text').className = 'mono text-amber';
+            $('oil-rem-text').textContent = 'Faltan ' + fmt(rem, 0) + ' km';
+          } else {
+            oilCard.className = 'card';
+            oilBadge.className = 'badge badge-ok';
+            oilBadge.textContent = 'EN BUEN ESTADO';
+            bar.style.background = '#22c55e';
+            $('oil-rem-text').className = 'mono text-emerald';
+            $('oil-rem-text').textContent = 'Faltan ' + fmt(rem, 0) + ' km';
+          }
+        }
+
+        // Control de Varilla y Consumo de Aceite
+        const topUps = Array.isArray(oil.topUps) ? oil.topUps : [];
+        const totalAdded = topUps.reduce(function (acc, t) { return acc + (Number(t.liters) || 0); }, 0);
+        const refKm = !oil.pending ? oilKm : (oil.kmSinceFirstTopUp || 0);
+
+        $('oil-added-val').textContent = fmt(totalAdded, 2);
+        $('oil-ref-km').textContent = fmt(refKm, 1);
+
+        const diagBadge = $('oil-diag-badge');
+        const diagMsg = $('oil-diag-msg');
+        const rateRow = $('oil-rate-row');
+
+        if (totalAdded > 0 && refKm >= 50) {
+          const rate = (totalAdded / refKm) * 1000;
+          const kmPerL = Math.round(refKm / totalAdded);
+          rateRow.classList.remove('hidden');
+          $('oil-rate-val').textContent = fmt(rate, 2) + ' L / 1.000 km';
+          $('oil-rate-equiv').textContent = fmtInt(kmPerL);
+
+          if (rate <= 0.35) {
+            diagBadge.className = 'badge badge-ok';
+            diagBadge.textContent = '🟢 Consumo regular';
+            diagMsg.textContent = 'Dentro del rango normal para un Daewoo Cielo 2000 (≤ 0.35 L cada 1.000 km).';
+          } else if (rate <= 0.75) {
+            diagBadge.className = 'badge badge-warn';
+            diagBadge.textContent = '🟡 Consumo moderado';
+            diagMsg.textContent = 'Consumo moderado (0.35 – 0.75 L / 1.000 km). Vigila la varilla cada 500 km.';
+          } else {
+            diagBadge.className = 'badge badge-danger';
+            diagBadge.textContent = '🔴 Consumo alto';
+            diagMsg.textContent = 'Consumo alto / revisar motor (> 0.75 L / 1.000 km). Revisar fugas, válvula PCV, gomas o anillos.';
+          }
+        } else {
+          rateRow.classList.add('hidden');
+          if (totalAdded === 0) {
+            diagBadge.className = 'badge badge-teal';
+            diagBadge.textContent = 'Sin rellenos';
+            diagMsg.textContent = 'Registra rellenos y km para diagnosticar si el consumo es regular.';
+          } else {
+            diagBadge.className = 'badge badge-warn';
+            diagBadge.textContent = 'Evaluando...';
+            diagMsg.textContent = 'Llevas ' + fmt(totalAdded, 2) + ' L rellenados y ' + fmt(refKm, 1) + ' km acumulados. Al llegar a 50 km se calculará el diagnóstico.';
+          }
+        }
+
+        const topWrap = $('oil-topup-list-wrap');
+        if (topUps.length > 0) {
+          topWrap.classList.remove('hidden');
+          $('oil-topup-list').innerHTML = topUps.slice(0, 3).map(function (t) {
+            return '<div class="oil-row">' +
+              '<div style="min-width:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +
+                '<strong class="mono text-amber">+' + fmt(t.liters, 2) + ' L</strong>' +
+                '<span class="text-muted"> • ' + esc(fmtDate(t.date)) + (t.note ? ' • ' + esc(t.note) : '') + '</span>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        } else {
+          topWrap.classList.add('hidden');
+        }
+      }
+
+      function renderDatalist() {
+        const dl = $('locations-datalist');
+        if (!dl) return;
+        dl.innerHTML = getAllLocations().map(function (loc) {
+          return '<option value="' + esc(loc.name) + '"></option>';
+        }).join('');
+      }
+
+      function renderWaypoints() {
+        const box = $('waypoints-list');
+        if (!box) return;
+        box.innerHTML = waypoints.map(function (val, idx) {
+          const isFirst = idx === 0;
+          const isLast = idx === waypoints.length - 1;
+          const lbl = isFirst ? 'Origen' : (isLast ? 'Destino' : 'Parada ' + idx);
+          return '<div style="display:flex; gap:6px; align-items:flex-end;">' +
+            '<div class="field" style="flex:1;">' +
+              '<label>' + lbl + '</label>' +
+              '<input type="text" list="locations-datalist" class="input wp-input" data-idx="' + idx + '" value="' + esc(val) + '" placeholder="Escribe o elige ubicación..." />' +
+            '</div>' +
+            (!isFirst && !isLast ? '<button type="button" class="btn btn-danger btn-sm" data-action="wp-remove" data-idx="' + idx + '" style="min-height:42px; padding:0 12px;">✕</button>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderFrequentRoutes() {
+        const list = $('frequent-routes-list');
+        if (!list) return;
+        const eff = state.efficiency || 11.4;
+        $('routes-count').textContent = state.routes.length + ' rutas';
+        list.innerHTML = state.routes.map(function (r) {
+          const lOne = r.km / eff;
+          const lTwo = (r.km * 2) / eff;
+          return '<div style="background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:11px;">' +
+            '<div class="row-between" style="margin-bottom:8px;">' +
+              '<div style="font-size:13px; font-weight:700;">' + esc(r.name) + '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                '<span class="mono text-muted" style="font-size:11px;">' + fmt(r.km, 1) + ' km</span>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-action="del-route" data-id="' + esc(r.id) + '" style="min-height:26px; padding:2px 8px; font-size:11px;">×</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-action="freq-go" data-id="' + esc(r.id) + '" data-mult="1">Solo ida (-' + fmt(lOne, 1) + ' L)</button>' +
+              '<button type="button" class="btn btn-soft-teal btn-sm" data-action="freq-go" data-id="' + esc(r.id) + '" data-mult="2">Ida y vuelta (-' + fmt(lTwo, 1) + ' L)</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderDirectory() {
+        const all = getAllLocations();
+        $('dir-count').textContent = all.length;
+        $('dir-list').innerHTML = all.map(function (loc) {
+          return '<div class="dir-item">' +
+            '<div style="min-width:0; flex:1;">' +
+              '<div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (loc.isStation ? '⛽ ' : '📍 ') + esc(loc.name) + '</div>' +
+              '<div class="mono text-muted" style="font-size:10px;">' + fmt(loc.lat, 4) + ', ' + fmt(loc.lng, 4) + '</div>' +
+            '</div>' +
+            (loc.custom ? '<button type="button" class="btn btn-danger btn-sm" data-action="del-loc" data-id="' + esc(loc.id) + '" style="min-height:28px; padding:2px 9px;">×</button>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderRefuel() {
+        $('refuel-curr').textContent = fmt(state.currentLiters, 1) + ' L';
+        $('refuel-cap').textContent = state.tankCapacity;
+        $('refuel-full-lbl').textContent = state.tankCapacity;
+        const stations = getAllLocations().filter(function (l) { return l.isStation; });
+        $('station-chips').innerHTML = stations.map(function (s) {
+          return '<button type="button" class="chip chip-es" data-action="pick-station" data-name="' + esc(s.name) + '">⛽ ' + esc(s.name) + '</button>';
+        }).join('');
+        updateRefuelCalPreview();
+      }
+
+      function updateRefuelCalPreview() {
+        const isRes = $('chk-refuel-reserve').checked;
+        const isFull = $('chk-refuel-full').checked;
+        const liters = parseFloat($('refuel-liters').value) || 0;
+        const box = $('refuel-cal-preview');
+
+        if ((!isRes && !isFull) || state.kmSinceCal < 15) {
+          box.classList.add('hidden');
+          return;
+        }
+        let effCalc = 0;
+        if (isRes && state.litersAddedSinceCal > 0) {
+          effCalc = state.kmSinceCal / state.litersAddedSinceCal;
+        } else if (isFull && liters > 0) {
+          effCalc = state.kmSinceCal / liters;
+        }
+        if (effCalc >= 3 && effCalc <= 25) {
+          $('refuel-cal-text').innerHTML = 'Rendimiento real detectado: <strong class="mono text-teal">' + fmt(effCalc, 1) + ' km/L</strong> (' + fmt(state.kmSinceCal, 1) + ' km acumulados).';
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+
+      function renderHistoryAndSettings() {
+        $('set-fuel').value = fmt(state.currentLiters, 1);
+        $('set-cap').value = state.tankCapacity;
+        $('set-eff').value = fmt(state.efficiency, 1);
+        $('set-res').value = state.reserveLiters;
+        $('set-oil-int').value = state.oil.intervalKm;
+
+        const list = $('history-list');
+        const filtered = state.history.filter(function (h) {
+          if (historyFilter === 'all') return true;
+          if (historyFilter === 'oil') return h.type === 'oil' || h.type === 'oil_topup';
+          return h.type === historyFilter;
+        });
+
+        if (!filtered.length) {
+          list.innerHTML = '<div class="text-muted" style="font-size:12px; text-align:center; padding:16px;">Sin movimientos en esta categoría.</div>';
+          return;
+        }
+
+        list.innerHTML = filtered.map(function (h) {
+          let bg = 'rgba(45,212,191,0.14)';
+          let icon = '🚗';
+          let right = '<span class="mono text-amber" style="font-weight:800; font-size:13px;">-' + fmt(h.liters, 2) + ' L</span>';
+
+          if (h.type === 'refuel') {
+            bg = 'rgba(34,197,94,0.16)';
+            icon = '⛽';
+            right = '<span class="mono text-emerald" style="font-weight:800; font-size:13px;">+' + fmt(h.liters, 1) + ' L</span>';
+          } else if (h.type === 'oil') {
+            bg = 'rgba(245,158,11,0.16)';
+            icon = '🛢️';
+            right = '<span class="mono text-amber" style="font-weight:800; font-size:12px;">0 km</span>';
+          } else if (h.type === 'oil_topup') {
+            bg = 'rgba(245,158,11,0.16)';
+            icon = '🛢️';
+            right = '<span class="mono text-amber" style="font-weight:800; font-size:13px;">+' + fmt(h.liters, 2) + ' L</span>';
+          }
+
+          const subParts = [];
+          if (h.km) subParts.push(fmt(h.km, 1) + ' km');
+          if (h.note) subParts.push(h.note);
+          subParts.push(fmtDate(h.date));
+
+          return '<div class="history-item">' +
+            '<div class="item-icon" style="background:' + bg + ';">' + icon + '</div>' +
+            '<div class="item-meta">' +
+              '<div class="item-title">' + esc(h.title) + '</div>' +
+              '<div class="item-sub">' + esc(subParts.join(' • ')) + '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;">' +
+              right +
+              '<button type="button" class="btn btn-ghost btn-sm" data-action="undo-hist" data-id="' + esc(h.id) + '" style="min-height:26px; padding:2px 8px; font-size:10px;">↩ Deshacer</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // =========================================================
+      // 7. LÓGICA DE VIAJES, ACEITE Y DESHACER
+      // =========================================================
+      function recordTrip(title, km, liters, note) {
+        const prevFuel = state.currentLiters;
+        state.currentLiters = Math.max(0, state.currentLiters - liters);
+        state.kmSinceCal = (state.kmSinceCal || 0) + km;
+
+        let oilKmAdded = 0;
+        let topUpKmAdded = 0;
+        if (!state.oil.pending) {
+          state.oil.kmSinceChange = (state.oil.kmSinceChange || 0) + km;
+          oilKmAdded = km;
+        }
+        if (state.oil.topUps && state.oil.topUps.length > 0) {
+          state.oil.kmSinceFirstTopUp = (state.oil.kmSinceFirstTopUp || 0) + km;
+          topUpKmAdded = km;
+        }
+
+        state.history.unshift({
+          id: 'h-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          type: 'trip',
+          title: title,
+          km: km,
+          liters: liters,
+          prevFuel: prevFuel,
+          oilKmAdded: oilKmAdded,
+          topUpKmAdded: topUpKmAdded,
+          note: note || '',
+          date: new Date().toISOString()
+        });
+
+        saveState();
+        renderAll();
+      }
+
+      function undoHistory(id) {
+        const idx = state.history.findIndex(function (h) { return h.id === id; });
+        if (idx === -1) return;
+        const item = state.history[idx];
+
+        if (item.type === 'trip') {
+          state.currentLiters = Math.min(state.tankCapacity, state.currentLiters + (item.liters || 0));
+          state.kmSinceCal = Math.max(0, (state.kmSinceCal || 0) - (item.km || 0));
+          if (item.oilKmAdded && !state.oil.pending) {
+            state.oil.kmSinceChange = Math.max(0, state.oil.kmSinceChange - item.oilKmAdded);
+          }
+          if (item.topUpKmAdded) {
+            state.oil.kmSinceFirstTopUp = Math.max(0, (state.oil.kmSinceFirstTopUp || 0) - item.topUpKmAdded);
+          }
+        } else if (item.type === 'refuel') {
+          if (typeof item.prevFuel === 'number') state.currentLiters = item.prevFuel;
+          else state.currentLiters = Math.max(0, state.currentLiters - (item.liters || 0));
+          if (typeof item.prevEff === 'number') state.efficiency = item.prevEff;
+        } else if (item.type === 'oil' && item.prevOil) {
+          state.oil = JSON.parse(JSON.stringify(item.prevOil));
+        } else if (item.type === 'oil_topup' && item.topUpId) {
+          state.oil.topUps = (state.oil.topUps || []).filter(function (t) { return t.id !== item.topUpId; });
+        }
+
+        state.history.splice(idx, 1);
+        saveState();
+        renderAll();
+        showToast('Movimiento revertido', 'ok');
+      }
+
+      // =========================================================
+      // 8. ODÓMETRO GPS Y MODO DEMO
+      // =========================================================
+      function renderGps() {
+        $('gps-km').textContent = fmt(gps.km, 2);
+        $('gps-speed').textContent = Math.round(gps.speed);
+        $('gps-liters').textContent = fmt(gps.km / (state.efficiency || 11.4), 2);
+        $('btn-gps-pause').disabled = gps.mode === 'idle';
+        $('btn-gps-save').disabled = gps.km < 0.05;
+      }
+
+      function stopGps() {
+        if (gps.watchId !== null && navigator.geolocation) {
+          try { navigator.geolocation.clearWatch(gps.watchId); } catch (e) {}
+          gps.watchId = null;
+        }
+        if (gps.demoTimer !== null) {
+          clearInterval(gps.demoTimer);
+          gps.demoTimer = null;
+        }
+        gps.mode = 'idle';
+        gps.speed = 0;
+        $('gps-status').textContent = gps.km > 0 ? 'Pausado' : 'Listo';
+        renderGps();
+      }
+
+      function startRealGps() {
+        stopGps();
+        const err = $('gps-err');
+        err.classList.add('hidden');
+        if (!navigator.geolocation) {
+          err.textContent = 'GPS no disponible en este navegador. Usa el Modo Demo.';
+          err.classList.remove('hidden');
+          return;
+        }
+        gps.mode = 'gps';
+        gps.lastPos = null;
+        $('gps-status').textContent = 'Buscando GPS...';
+        renderGps();
+
+        gps.watchId = navigator.geolocation.watchPosition(
+          function (pos) {
+            $('gps-status').textContent = 'GPS Activo';
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            if (gps.lastPos) {
+              const d = haversineKm(gps.lastPos.lat, gps.lastPos.lng, lat, lng);
+              if (d > 0.008 && d < 2) gps.km += d;
+            }
+            gps.lastPos = { lat: lat, lng: lng };
+            gps.speed = pos.coords.speed ? Math.max(0, pos.coords.speed * 3.6) : 0;
+            renderGps();
+          },
+          function () {
+            err.textContent = 'No se pudo acceder al GPS. Verifica permisos o prueba el Modo Demo.';
+            err.classList.remove('hidden');
+            stopGps();
+          },
+          { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+        );
+      }
+
+      function startDemoGps() {
+        stopGps();
+        $('gps-err').classList.add('hidden');
+        gps.mode = 'demo';
+        $('gps-status').textContent = 'Demo Activo';
+        renderGps();
+        gps.demoTimer = setInterval(function () {
+          gps.speed = 54;
+          gps.km += 0.15;
+          renderGps();
+        }, 1000);
+      }
+
+      // =========================================================
+      // 9. CÁLCULO DE RECORRIDOS POR LUGARES (OSRM + OFFLINE)
+      // =========================================================
+      function findLocalPlace(query) {
+        const q = norm(query);
+        if (!q) return null;
+        const all = getAllLocations();
+        const exact = all.find(function (l) { return norm(l.name) === q; });
+        if (exact) return exact;
+        return all.find(function (l) { return norm(l.name).indexOf(q) !== -1 || q.indexOf(norm(l.name)) !== -1; }) || null;
+      }
+
+      async function resolvePlace(query) {
+        const local = findLocalPlace(query);
+        if (local) return local;
+        try {
+          const resp = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query + ', Carabobo, Venezuela'));
+          const data = await resp.json();
+          if (Array.isArray(data) && data.length > 0) {
+            return { name: query, lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      async function fetchOsrmWithTimeout(coordStr, ms) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () { controller.abort(); }, ms) : null;
+        try {
+          const resp = await fetch('https://router.project-osrm.org/route/v1/driving/' + coordStr + '?overview=false', controller ? { signal: controller.signal } : {});
+          const data = await resp.json();
+          if (data && data.routes && data.routes[0]) return data.routes[0].distance / 1000;
+          throw new Error('OSRM vacío');
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      async function calcRoute() {
+        const err = $('route-calc-err');
+        const prev = $('route-preview');
+        err.classList.add('hidden');
+        prev.classList.add('hidden');
+
+        let names = [];
+        if (routeMode === 'text') {
+          const txt = $('txt-quick-route').value.trim();
+          names = txt.split(/\s+(?:a|hasta|hacia)\s+|\s*(?:->|→|-|,)\s*/i).map(function (s) { return s.trim(); }).filter(Boolean);
+        } else {
+          names = waypoints.map(function (s) { return s.trim(); }).filter(Boolean);
+        }
+
+        if (names.length < 2) {
+          err.textContent = 'Ingresa al menos un origen y un destino.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        const btn = $('btn-calc-route');
+        btn.disabled = true;
+        btn.textContent = 'Calculando...';
+
+        try {
+          const pts = [];
+          for (let i = 0; i < names.length; i++) {
+            const p = await resolvePlace(names[i]);
+            if (!p) throw new Error('No se encontró "' + names[i] + '". Agrégala en "+ Nueva ubicación".');
+            pts.push(p);
+          }
+
+          let distKm = 0;
+          let source = 'OSRM';
+          try {
+            const coordStr = pts.map(function (p) { return p.lng + ',' + p.lat; }).join(';');
+            distKm = await fetchOsrmWithTimeout(coordStr, 4000);
+          } catch (e) {
+            source = 'Offline';
+            for (let i = 0; i < pts.length - 1; i++) {
+              distKm += haversineKm(pts[i].lat, pts[i].lng, pts[i + 1].lat, pts[i + 1].lng) * 1.28;
+            }
+          }
+
+          const baseKm = Math.max(0.2, Math.round(distKm * 10) / 10);
+          const isRT = Boolean($('chk-route-roundtrip').checked);
+
+          currentPreview = {
+            label: pts.map(function (p) { return p.name; }).join(' → '),
+            baseKm: baseKm,
+            km: isRT ? baseKm * 2 : baseKm,
+            liters: 0,
+            roundTrip: isRT
+          };
+
+          $('prev-source-badge').textContent = source === 'OSRM' ? '✓ Ruta carretera (OSRM)' : '⚡ Estimación offline (×1.28)';
+          $('prev-label').textContent = currentPreview.label;
+          $('prev-km').value = fmt(baseKm, 1);
+          $('prev-cond').value = '1';
+          $('chk-prev-roundtrip').checked = isRT;
+          updatePreviewCalc();
+          prev.classList.remove('hidden');
+        } catch (e) {
+          err.textContent = e.message || 'Error calculando el trayecto.';
+          err.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Calcular trayecto';
+        }
+      }
+
+      function updatePreviewCalc() {
+        if (!currentPreview) return;
+        const baseKm = Math.max(0.1, parseFloat($('prev-km').value) || 0.1);
+        const isRoundTrip = Boolean($('chk-prev-roundtrip').checked);
+        const totalKm = isRoundTrip ? baseKm * 2 : baseKm;
+        const factor = parseFloat($('prev-cond').value) || 1;
+        const eff = (state.efficiency || 11.4) * factor;
+        const liters = totalKm / eff;
+        const nextFuel = Math.max(0, state.currentLiters - liters);
+
+        currentPreview.baseKm = baseKm;
+        currentPreview.km = totalKm;
+        currentPreview.liters = liters;
+        currentPreview.roundTrip = isRoundTrip;
+
+        $('prev-total-km').textContent = fmt(totalKm, 1) + ' km';
+        $('prev-liters').textContent = '-' + fmt(liters, 2) + ' L';
+        $('prev-proj').textContent = fmt(state.currentLiters, 1) + ' L → ' + fmt(nextFuel, 1) + ' L';
+        $('prev-res-val').textContent = state.reserveLiters;
+        if (nextFuel <= state.reserveLiters) {
+          $('prev-reserve-warn').classList.remove('hidden');
+        } else {
+          $('prev-reserve-warn').classList.add('hidden');
+        }
+      }
+
+      function updateManualPreview() {
+        const box = $('manual-km-preview');
+        const rawKm = parseFloat($('manual-km').value);
+        if (!rawKm || rawKm <= 0) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        const isRoundTrip = Boolean($('chk-manual-roundtrip').checked);
+        const totalKm = isRoundTrip ? rawKm * 2 : rawKm;
+        const liters = totalKm / (state.efficiency || 11.4);
+        box.innerHTML = 'Total a descontar: <strong class="mono text-teal">' + fmt(totalKm, 1) + ' km</strong> (<strong class="mono text-amber">-' + fmt(liters, 1) + ' L</strong>)';
+        box.classList.remove('hidden');
+      }
+
+      // =========================================================
+      // 10. RESPALDO JSON
+      // =========================================================
+      function buildBackupJson() {
+        return JSON.stringify({ app: 'CieloTrack', version: 2, exportedAt: new Date().toISOString(), state: state }, null, 2);
+      }
+
+      function validateBackup(txt) {
+        const err = $('restore-err');
+        const prev = $('restore-preview');
+        const btn = $('btn-confirm-restore');
+        err.classList.add('hidden');
+        prev.classList.add('hidden');
+        btn.disabled = true;
+        pendingRestore = null;
+        if (!txt.trim()) return;
+        try {
+          const parsed = JSON.parse(txt);
+          const rawSt = parsed && parsed.state ? parsed.state : parsed;
+          if (!rawSt || typeof rawSt !== 'object') throw new Error('Inválido');
+          const mig = migrateState(rawSt);
+          pendingRestore = mig;
+          $('restore-summary').textContent = 'Tanque: ' + fmt(mig.currentLiters, 1) + ' L • ' + fmt(mig.efficiency, 1) + ' km/L • ' + mig.history.length + ' movimientos.';
+          prev.classList.remove('hidden');
+          btn.disabled = false;
+        } catch (e) {
+          err.textContent = 'El texto JSON no es válido.';
+          err.classList.remove('hidden');
+        }
+      }
+
+      // =========================================================
+      // 11. EVENTOS (DELEGACIÓN GLOBAL + FORMULARIOS)
+      // =========================================================
+      function bindEvents() {
+        document.addEventListener('click', function (e) {
+          if (e.target.classList.contains('modal-overlay')) {
+            e.target.classList.remove('open');
+            return;
+          }
+
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+
+          if (action === 'go-tab') {
+            switchTab(btn.getAttribute('data-tab'));
+          } else if (action === 'go-places-calc') {
+            switchTab('routes');
+            const firstWp = document.querySelector('.wp-input');
+            if (firstWp) firstWp.focus();
+          } else if (action === 'open-modal') {
+            openModal(btn.getAttribute('data-modal'));
+          } else if (action === 'close-modal') {
+            closeModal(btn.getAttribute('data-modal'));
+          } else if (action === 'oil-register-change') {
+            const prevOil = JSON.parse(JSON.stringify(state.oil));
+            state.oil.pending = false;
+            state.oil.kmSinceChange = 0;
+            state.oil.lastChangeDate = todayISO();
+            state.oil.topUps = [];
+            state.oil.kmSinceFirstTopUp = 0;
+            state.history.unshift({
+              id: 'h-' + Date.now(),
+              type: 'oil',
+              title: 'Cambio de aceite (' + state.oil.type + ')',
+              km: 0,
+              liters: 0,
+              note: 'Iniciado en 0 km',
+              prevOil: prevOil,
+              date: new Date().toISOString()
+            });
+            saveState();
+            renderAll();
+            showToast('Cambio de aceite registrado (0 km)', 'ok');
+          } else if (action === 'oil-quick-l') {
+            $('oil-topup-liters').value = btn.getAttribute('data-liters');
+          } else if (action === 'gps-start') {
+            startRealGps();
+          } else if (action === 'gps-pause') {
+            stopGps();
+          } else if (action === 'gps-demo') {
+            startDemoGps();
+          } else if (action === 'gps-reset') {
+            stopGps();
+            gps.km = 0;
+            gps.lastPos = null;
+            renderGps();
+          } else if (action === 'gps-save') {
+            if (gps.km < 0.05) return;
+            const km = gps.km;
+            const liters = km / (state.efficiency || 11.4);
+            const wasDemo = gps.mode === 'demo';
+            stopGps();
+            recordTrip('Recorrido GPS', km, liters, wasDemo ? 'Modo Demo' : 'GPS en vivo');
+            gps.km = 0;
+            renderGps();
+            showToast('Viaje guardado (-' + fmt(liters, 2) + ' L)', 'ok');
+          } else if (action === 'route-mode') {
+            routeMode = btn.getAttribute('data-mode');
+            $('subtab-places-btn').classList.toggle('is-active', routeMode === 'places');
+            $('subtab-text-btn').classList.toggle('is-active', routeMode === 'text');
+            $('subtab-places-pane').classList.toggle('hidden', routeMode !== 'places');
+            $('subtab-text-pane').classList.toggle('hidden', routeMode !== 'text');
+          } else if (action === 'quick-route') {
+            routeMode = 'places';
+            $('subtab-places-btn').classList.add('is-active');
+            $('subtab-text-btn').classList.remove('is-active');
+            $('subtab-places-pane').classList.remove('hidden');
+            $('subtab-text-pane').classList.add('hidden');
+            waypoints = [btn.getAttribute('data-orig'), btn.getAttribute('data-dest')];
+            renderWaypoints();
+            calcRoute();
+          } else if (action === 'wp-add') {
+            waypoints.splice(waypoints.length - 1, 0, '');
+            renderWaypoints();
+          } else if (action === 'wp-swap') {
+            waypoints.reverse();
+            renderWaypoints();
+          } else if (action === 'wp-remove') {
+            const idx = parseInt(btn.getAttribute('data-idx'), 10);
+            if (waypoints.length > 2) {
+              waypoints.splice(idx, 1);
+              renderWaypoints();
+            }
+          } else if (action === 'calc-route') {
+            calcRoute();
+          } else if (action === 'confirm-route') {
+            if (!currentPreview) return;
+            const finalTitle = currentPreview.label + (currentPreview.roundTrip ? ' (Ida y vuelta)' : '');
+            recordTrip(finalTitle, currentPreview.km, currentPreview.liters, 'Por lugares');
+            $('route-preview').classList.add('hidden');
+            currentPreview = null;
+            showToast('Recorrido descontado del tanque', 'ok');
+            switchTab('dashboard');
+          } else if (action === 'freq-go') {
+            const id = btn.getAttribute('data-id');
+            const mult = parseInt(btn.getAttribute('data-mult'), 10) || 1;
+            const r = state.routes.find(function (x) { return x.id === id; });
+            if (!r) return;
+            const km = r.km * mult;
+            const liters = km / (state.efficiency || 11.4);
+            recordTrip(r.name + (mult === 2 ? ' (Ida y vuelta)' : ''), km, liters, 'Ruta frecuente');
+            showToast('-' + fmt(liters, 2) + ' L (' + fmt(km, 1) + ' km)', 'ok');
+          } else if (action === 'del-route') {
+            const id = btn.getAttribute('data-id');
+            state.routes = state.routes.filter(function (r) { return r.id !== id; });
+            saveState();
+            renderFrequentRoutes();
+            showToast('Ruta eliminada');
+          } else if (action === 'manual-deduct') {
+            const baseKm = parseFloat($('manual-km').value);
+            if (!baseKm || baseKm <= 0) { showToast('Ingresa los km recorridos', 'err'); return; }
+            const isRoundTrip = Boolean($('chk-manual-roundtrip').checked);
+            const totalKm = isRoundTrip ? baseKm * 2 : baseKm;
+            const baseDesc = $('manual-desc').value.trim() || 'Recorrido manual';
+            const desc = isRoundTrip ? (baseDesc + ' (Ida y vuelta)') : baseDesc;
+            const liters = totalKm / (state.efficiency || 11.4);
+            recordTrip(desc, totalKm, liters, 'Manual');
+            $('manual-km').value = '';
+            $('manual-desc').value = '';
+            $('chk-manual-roundtrip').checked = false;
+            updateManualPreview();
+            showToast('Descontados ' + fmt(liters, 2) + ' L (' + fmt(totalKm, 1) + ' km)', 'ok');
+          } else if (action === 'save-freq-route') {
+            const km = parseFloat($('manual-km').value);
+            const desc = $('manual-desc').value.trim();
+            if (!km || km <= 0 || !desc) { showToast('Ingresa km y nombre para guardar', 'err'); return; }
+            state.routes.unshift({ id: 'r-' + Date.now(), name: desc, km: km, builtin: false });
+            saveState();
+            renderFrequentRoutes();
+            $('manual-km').value = '';
+            $('manual-desc').value = '';
+            $('chk-manual-roundtrip').checked = false;
+            updateManualPreview();
+            showToast('Ruta guardada', 'ok');
+          } else if (action === 'del-loc') {
+            const id = btn.getAttribute('data-id');
+            state.customLocations = state.customLocations.filter(function (c) { return c.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Ubicación eliminada');
+          } else if (action === 'loc-gps') {
+            const st = $('loc-status');
+            st.classList.remove('hidden');
+            if (!navigator.geolocation) {
+              st.className = 'text-red';
+              st.textContent = 'GPS no disponible.';
+              return;
+            }
+            st.className = 'text-teal';
+            st.textContent = 'Obteniendo GPS...';
+            navigator.geolocation.getCurrentPosition(
+              function (pos) {
+                $('loc-lat').value = fmt(pos.coords.latitude, 5);
+                $('loc-lng').value = fmt(pos.coords.longitude, 5);
+                st.className = 'text-emerald';
+                st.textContent = '✓ Coordenadas capturadas';
+              },
+              function () {
+                st.className = 'text-red';
+                st.textContent = 'No se pudo obtener GPS.';
+              },
+              { enableHighAccuracy: true, timeout: 10000 }
+            );
+          } else if (action === 'loc-search') {
+            const q = $('loc-search').value.trim();
+            const st = $('loc-status');
+            if (!q) return;
+            st.classList.remove('hidden');
+            st.className = 'text-teal';
+            st.textContent = 'Buscando...';
+            fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q + ', Carabobo, Venezuela'))
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                if (Array.isArray(data) && data.length > 0) {
+                  $('loc-lat').value = fmt(parseFloat(data[0].lat), 5);
+                  $('loc-lng').value = fmt(parseFloat(data[0].lon), 5);
+                  if (!$('loc-name').value.trim()) $('loc-name').value = q;
+                  st.className = 'text-emerald';
+                  st.textContent = '✓ Ubicación encontrada';
+                } else {
+                  st.className = 'text-red';
+                  st.textContent = 'Sin resultados. Ingresa lat y lng manualmente.';
+                }
+              })
+              .catch(function () {
+                st.className = 'text-red';
+                st.textContent = 'Error de conexión.';
+              });
+          } else if (action === 'refuel-quick') {
+            $('refuel-liters').value = btn.getAttribute('data-liters');
+            updateRefuelCalPreview();
+          } else if (action === 'refuel-fill') {
+            const need = Math.max(0.5, state.tankCapacity - state.currentLiters);
+            $('refuel-liters').value = fmt(need, 1);
+            $('chk-refuel-full').checked = true;
+            updateRefuelCalPreview();
+          } else if (action === 'pick-station') {
+            $('refuel-station').value = btn.getAttribute('data-name');
+          } else if (action === 'hist-filter') {
+            historyFilter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.chip-filter').forEach(function (c) { c.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+            renderHistoryAndSettings();
+          } else if (action === 'undo-hist') {
+            undoHistory(btn.getAttribute('data-id'));
+          } else if (action === 'apply-calc-eff') {
+            const v = parseFloat(btn.getAttribute('data-val'));
+            if (!v) return;
+            state.efficiency = v;
+            saveState();
+            renderAll();
+            showToast('Rendimiento actualizado a ' + fmt(v, 1) + ' km/L', 'ok');
+          } else if (action === 'backup-dl') {
+            const blob = new Blob([buildBackupJson()], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cielotrack-respaldo-' + todayISO() + '.json';
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast('Respaldo descargado', 'ok');
+          } else if (action === 'backup-copy') {
+            const ta = document.createElement('textarea');
+            ta.value = buildBackupJson();
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              showToast('Respaldo copiado al portapapeles', 'ok');
+            } catch (err) {
+              showToast('No se pudo copiar', 'err');
+            }
+            document.body.removeChild(ta);
+          } else if (action === 'open-restore') {
+            $('txt-restore-json').value = '';
+            validateBackup('');
+            openModal('modal-restore');
+          } else if (action === 'confirm-restore') {
+            if (!pendingRestore) return;
+            state = pendingRestore;
+            saveState();
+            renderAll();
+            closeModal('modal-restore');
+            showToast('Respaldo restaurado', 'ok');
+          } else if (action === 'install-pwa') {
+            if (deferredInstallPrompt) {
+              try {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt = null;
+                return;
+              } catch (err) {}
+            }
+            openModal('modal-install');
+          } else if (action === 'dl-icon') {
+            if (!icon512) return;
+            const a = document.createElement('a');
+            a.href = icon512;
+            a.download = 'cielotrack-icon-512.png';
+            a.click();
+          }
+        });
+
+        // Inputs de waypoints
+        $('waypoints-list').addEventListener('input', function (e) {
+          if (e.target.classList.contains('wp-input')) {
+            const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+            waypoints[idx] = e.target.value;
+          }
+        });
+
+        // Vista previa de recorrido y casillas Ida y vuelta
+        $('prev-km').addEventListener('input', updatePreviewCalc);
+        $('prev-cond').addEventListener('change', updatePreviewCalc);
+        $('chk-route-roundtrip').addEventListener('change', function () {
+          $('chk-prev-roundtrip').checked = $('chk-route-roundtrip').checked;
+          updatePreviewCalc();
+        });
+        $('chk-prev-roundtrip').addEventListener('change', function () {
+          $('chk-route-roundtrip').checked = $('chk-prev-roundtrip').checked;
+          updatePreviewCalc();
+        });
+
+        // Registro manual km + casilla Ida y vuelta
+        $('manual-km').addEventListener('input', updateManualPreview);
+        $('chk-manual-roundtrip').addEventListener('change', updateManualPreview);
+
+        // Surtir calibración
+        $('refuel-liters').addEventListener('input', updateRefuelCalPreview);
+        $('chk-refuel-reserve').addEventListener('change', updateRefuelCalPreview);
+        $('chk-refuel-full').addEventListener('change', updateRefuelCalPreview);
+
+        // Formulario Relleno de Aceite (Varilla baja)
+        $('form-oil-topup').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const liters = parseFloat($('oil-topup-liters').value);
+          if (!liters || liters <= 0) { showToast('Ingresa los litros agregados', 'err'); return; }
+          const note = $('oil-topup-note').value.trim();
+          const nowIso = new Date().toISOString();
+          const topUpId = 'ot-' + Date.now();
+
+          if (!Array.isArray(state.oil.topUps)) state.oil.topUps = [];
+          state.oil.topUps.unshift({ id: topUpId, date: nowIso, liters: liters, note: note });
+
+          state.history.unshift({
+            id: 'h-' + Date.now(),
+            type: 'oil_topup',
+            topUpId: topUpId,
+            title: 'Relleno aceite (' + state.oil.type + ')',
+            km: !state.oil.pending ? state.oil.kmSinceChange : state.oil.kmSinceFirstTopUp,
+            liters: liters,
+            note: note || 'Varilla baja',
+            date: nowIso
+          });
+
+          saveState();
+          renderAll();
+          $('form-oil-topup').reset();
+          closeModal('modal-oil-topup');
+          showToast('Relleno de +' + fmt(liters, 2) + ' L registrado', 'ok');
+        });
+
+        // Formulario Nueva Ubicación
+        $('form-add-loc').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = $('loc-name').value.trim();
+          const lat = parseFloat($('loc-lat').value);
+          const lng = parseFloat($('loc-lng').value);
+          if (!name || isNaN(lat) || isNaN(lng)) {
+            showToast('Verifica nombre, latitud y longitud', 'err');
+            return;
+          }
+          state.customLocations.unshift({
+            id: 'c-' + Date.now(),
+            name: name,
+            lat: lat,
+            lng: lng,
+            isStation: $('loc-is-station').checked,
+            custom: true
+          });
+          saveState();
+          renderAll();
+          $('form-add-loc').reset();
+          $('loc-status').classList.add('hidden');
+          closeModal('modal-add-loc');
+          showToast('Ubicación guardada', 'ok');
+        });
+
+        // Formulario Surtir
+        $('refuel-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const liters = parseFloat($('refuel-liters').value);
+          if (!liters || liters <= 0) return;
+          const station = $('refuel-station').value.trim() || 'Estación de Servicio';
+          const noteUser = $('refuel-note').value.trim();
+          const isRes = $('chk-refuel-reserve').checked;
+          const isFull = $('chk-refuel-full').checked;
+          const applyCal = $('chk-apply-cal').checked;
+
+          const prevFuel = state.currentLiters;
+          const prevEff = state.efficiency;
+          let noteCal = '';
+
+          if (isRes) {
+            if (applyCal && state.kmSinceCal >= 15 && state.litersAddedSinceCal > 0) {
+              const effCalc = state.kmSinceCal / state.litersAddedSinceCal;
+              if (effCalc >= 3 && effCalc <= 25) {
+                state.efficiency = Math.round(effCalc * 10) / 10;
+                noteCal = 'Calibrado: ' + fmt(state.efficiency, 1) + ' km/L';
+              }
+            }
+            state.kmSinceCal = 0;
+            state.litersAddedSinceCal = liters;
+            state.currentLiters = isFull ? state.tankCapacity : Math.min(state.tankCapacity, state.reserveLiters + liters);
+          } else if (isFull) {
+            if (applyCal && state.kmSinceCal >= 15) {
+              const effCalc = state.kmSinceCal / liters;
+              if (effCalc >= 3 && effCalc <= 25) {
+                state.efficiency = Math.round(effCalc * 10) / 10;
+                noteCal = 'Tanque lleno: ' + fmt(state.efficiency, 1) + ' km/L';
+              }
+            }
+            state.kmSinceCal = 0;
+            state.litersAddedSinceCal = 0;
+            state.currentLiters = state.tankCapacity;
+          } else {
+            state.currentLiters = Math.min(state.tankCapacity, state.currentLiters + liters);
+            state.litersAddedSinceCal = (state.litersAddedSinceCal || 0) + liters;
+          }
+
+          state.history.unshift({
+            id: 'h-' + Date.now(),
+            type: 'refuel',
+            title: station,
+            liters: liters,
+            prevFuel: prevFuel,
+            prevEff: prevEff,
+            note: [noteUser, noteCal].filter(Boolean).join(' • '),
+            date: new Date().toISOString()
+          });
+
+          saveState();
+          renderAll();
+          $('refuel-form').reset();
+          updateRefuelCalPreview();
+          showToast('Recarga de +' + fmt(liters, 1) + ' L registrada', 'ok');
+          switchTab('dashboard');
+        });
+
+        // Formulario Ajustes
+        $('settings-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          state.tankCapacity = Math.max(10, parseFloat($('set-cap').value) || 40);
+          state.currentLiters = Math.max(0, Math.min(state.tankCapacity, parseFloat($('set-fuel').value) || 0));
+          state.efficiency = Math.max(2, parseFloat($('set-eff').value) || 11.4);
+          state.reserveLiters = Math.max(1, parseFloat($('set-res').value) || 5);
+          state.oil.intervalKm = Math.max(500, parseInt($('set-oil-int').value, 10) || 5000);
+          saveState();
+          renderAll();
+          showToast('Ajustes guardados', 'ok');
+        });
+
+        // Calculadora rápida
+        function updateCalc() {
+          const km = parseFloat($('calc-km').value);
+          const l = parseFloat($('calc-l').value);
+          const btn = $('btn-apply-eff');
+          if (km > 0 && l > 0) {
+            const res = km / l;
+            $('calc-out').textContent = fmt(res, 1) + ' km/L';
+            btn.disabled = false;
+            btn.setAttribute('data-val', fmt(res, 1));
+          } else {
+            $('calc-out').textContent = '— km/L';
+            btn.disabled = true;
+          }
+        }
+        $('calc-km').addEventListener('input', updateCalc);
+        $('calc-l').addEventListener('input', updateCalc);
+
+        // Restauración JSON
+        $('txt-restore-json').addEventListener('input', function (e) {
+          validateBackup(e.target.value);
+        });
+
+        $('input-backup-file').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            $('txt-restore-json').value = String(reader.result || '');
+            validateBackup($('txt-restore-json').value);
+            openModal('modal-restore');
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      // =========================================================
+      // 12. PWA MANIFEST E ÍCONO CANVAS (AL FINAL, EN TRY/CATCH)
+      // =========================================================
+      function drawIcon(size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0b1220';
+        ctx.fillRect(0, 0, size, size);
+        const cx = size / 2;
+        const cy = size * 0.56;
+        const r = size * 0.34;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 2.2);
+        ctx.strokeStyle = '#1e2d4a';
+        ctx.lineWidth = size * 0.085;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 1.95);
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = size * 0.085;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 ' + Math.round(size * 0.24) + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CT', cx, cy + size * 0.03);
+        return c.toDataURL('image/png');
+      }
+
+      function initPwa() {
+        try {
+          icon192 = drawIcon(192);
+          icon512 = drawIcon(512);
+          if ($('dynamic-favicon')) $('dynamic-favicon').href = icon192;
+          if ($('dynamic-apple-icon')) $('dynamic-apple-icon').href = icon192;
+          if ($('img-icon-preview')) $('img-icon-preview').src = icon192;
+
+          const manifest = {
+            name: 'CieloTrack — Daewoo Cielo 2000',
+            short_name: 'CieloTrack',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0b1220',
+            theme_color: '#0b1220',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png' },
+              { src: icon512, sizes: '512x512', type: 'image/png' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          if ($('dynamic-manifest')) $('dynamic-manifest').href = URL.createObjectURL(blob);
+
+          const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          if (isStandalone && $('btn-hdr-install')) $('btn-hdr-install').classList.add('hidden');
+
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+          });
+        } catch (e) {}
+      }
+
+      // =========================================================
+      // 13. ARRANQUE SEGURO
+      // =========================================================
+      function init() {
+        closeAllModals();
+        renderWaypoints();
+        bindEvents();
+        renderAll();
+        renderGps();
+        initPwa();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
